@@ -1,0 +1,9 @@
+# Bearer SAST config, shared by CI and local runs.
+# Files come from git, so anything in .gitignore (node_modules, dist) is
+# already skipped; test files are skipped by Bearer's default.
+report:
+  severity: critical,high,medium
+  fail-on-severity: critical,high,medium
+scan:
+  scanner:
+    - sast

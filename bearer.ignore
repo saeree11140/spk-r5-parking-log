@@ -1,0 +1,8 @@
+{
+  "87e8be68ba0b695085803419d81da861_0": {
+    "author": "rtclub11140",
+    "comment": "Startup config check that two server-side secrets differ. No attacker-controlled input, so no timing oracle.",
+    "false_positive": true,
+    "ignored_at": "2026-11-27T18:00:28Z"
+  }
+}
