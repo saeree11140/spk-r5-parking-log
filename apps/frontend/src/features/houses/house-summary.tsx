@@ -5,15 +5,15 @@ import { formatBaht } from "@/features/dashboard/dashboard-summary";
 function summaryItems(cycle: CycleSummary | null) {
   return [
     {
-      label: "Cycle ปัจจุบัน",
+      label: "รอบปัจจุบัน",
       value: cycle ? String(cycle.cycleNumber) : "—",
     },
     {
-      label: "จำนวน Violation",
+      label: "จำนวนครั้งที่กระทำผิด",
       value: String(cycle?.violationCount ?? 0),
     },
     {
-      label: "Fine รอชำระ",
+      label: "ค่าปรับรอชำระ",
       value: String(cycle?.pendingFineCount ?? 0),
     },
     {

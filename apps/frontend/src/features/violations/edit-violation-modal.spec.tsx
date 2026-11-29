@@ -116,7 +116,7 @@ describe("EditViolationModal", () => {
     const note = screen.getByLabelText("หมายเหตุ");
     await user.clear(note);
     await user.type(note, "  แก้ไขรายละเอียด  ");
-    await user.click(screen.getByRole("button", { name: "บันทึก Violation" }));
+    await user.click(screen.getByRole("button", { name: "บันทึก" }));
 
     await waitFor(() =>
       expect(parkingApi.updateViolation).toHaveBeenCalledWith(
@@ -134,7 +134,7 @@ describe("EditViolationModal", () => {
     expect(
       queryClient.getQueryState(queryKeys.house("R5-001"))?.isInvalidated,
     ).toBe(true);
-    expect(onSuccess).toHaveBeenCalledWith("แก้ไข Violation แล้ว");
+    expect(onSuccess).toHaveBeenCalledWith("แก้ไขการกระทำผิดแล้ว");
     expect(onClose).toHaveBeenCalledOnce();
   });
 
@@ -153,7 +153,7 @@ describe("EditViolationModal", () => {
     );
 
     await user.clear(screen.getByLabelText("หมายเหตุ"));
-    await user.click(screen.getByRole("button", { name: "บันทึก Violation" }));
+    await user.click(screen.getByRole("button", { name: "บันทึก" }));
 
     await waitFor(() =>
       expect(parkingApi.updateViolation).toHaveBeenCalledWith(
@@ -188,7 +188,7 @@ describe("EditViolationModal", () => {
     const note = screen.getByLabelText("หมายเหตุ");
     await user.clear(note);
     await user.type(note, "แก้เฉพาะหมายเหตุ");
-    await user.click(screen.getByRole("button", { name: "บันทึก Violation" }));
+    await user.click(screen.getByRole("button", { name: "บันทึก" }));
 
     await waitFor(() =>
       expect(parkingApi.updateViolation).toHaveBeenCalledWith(
@@ -205,7 +205,7 @@ describe("EditViolationModal", () => {
   it("keeps API errors visible without closing", async () => {
     const user = userEvent.setup();
     vi.spyOn(parkingApi, "updateViolation").mockRejectedValue(
-      new ApiError("Violation นี้แก้ไขไม่ได้", "VIOLATION_NOT_EDITABLE", 409),
+      new ApiError("การกระทำผิดนี้แก้ไขไม่ได้", "VIOLATION_NOT_EDITABLE", 409),
     );
     const onClose = vi.fn();
     renderWithQueryClient(
@@ -219,13 +219,13 @@ describe("EditViolationModal", () => {
       />,
     );
 
-    await user.click(screen.getByRole("button", { name: "บันทึก Violation" }));
+    await user.click(screen.getByRole("button", { name: "บันทึก" }));
 
     expect(
-      await screen.findByText("Violation นี้แก้ไขไม่ได้"),
+      await screen.findByText("การกระทำผิดนี้แก้ไขไม่ได้"),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("dialog", { name: "แก้ไข Violation" }),
+      screen.getByRole("dialog", { name: "แก้ไขการกระทำผิด" }),
     ).toBeInTheDocument();
     expect(onClose).not.toHaveBeenCalled();
   });

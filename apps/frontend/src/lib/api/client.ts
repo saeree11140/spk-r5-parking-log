@@ -2,6 +2,7 @@ import type { ApiErrorResponse } from "@spk-r5-parking-log/shared-types";
 import axios, { AxiosError, type InternalAxiosRequestConfig } from "axios";
 
 import { ApiError } from "./api-error";
+import { errorMessageFor, GENERIC_ERROR_MESSAGE } from "./error-messages";
 import { readCsrfCookie } from "./csrf";
 
 interface RetriableRequestConfig extends InternalAxiosRequestConfig {
@@ -29,7 +30,7 @@ function isApiErrorResponse(value: unknown): value is ApiErrorResponse {
 
 function normalizeError(error: unknown): ApiError {
   if (!(error instanceof AxiosError)) {
-    return new ApiError("เกิดข้อผิดพลาด กรุณาลองใหม่", "UNKNOWN_ERROR", null);
+    return new ApiError(GENERIC_ERROR_MESSAGE, "UNKNOWN_ERROR", null);
   }
 
   if (error.code === "ECONNABORTED" || error.code === "ETIMEDOUT") {
@@ -37,8 +38,8 @@ function normalizeError(error: unknown): ApiError {
   }
 
   if (isApiErrorResponse(error.response?.data)) {
-    const { code, message, statusCode } = error.response.data;
-    return new ApiError(message, code, statusCode);
+    const { code, statusCode } = error.response.data;
+    return new ApiError(errorMessageFor(code, statusCode), code, statusCode);
   }
 
   if (!error.response || error.code === "ERR_NETWORK") {
@@ -49,7 +50,7 @@ function normalizeError(error: unknown): ApiError {
     );
   }
 
-  return new ApiError("เกิดข้อผิดพลาด กรุณาลองใหม่", "UNKNOWN_ERROR", null);
+  return new ApiError(GENERIC_ERROR_MESSAGE, "UNKNOWN_ERROR", null);
 }
 
 export const apiClient = axios.create({
@@ -128,7 +129,7 @@ export async function runWithAuthRefreshLock(
 ): Promise<void> {
   if (typeof navigator === "undefined" || !navigator.locks) {
     throw new ApiError(
-      "เบราว์เซอร์นี้ไม่รองรับการต่ออายุ Session อย่างปลอดภัย",
+      "เบราว์เซอร์นี้ไม่รองรับการต่ออายุการเข้าสู่ระบบอย่างปลอดภัย",
       "AUTH_REFRESH_COORDINATION_UNAVAILABLE",
       null,
     );

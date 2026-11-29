@@ -14,6 +14,7 @@ import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { authApi } from "@/lib/api/auth-api";
 import { queryKeys } from "@/lib/query/keys";
+import { roleLabels } from "@/lib/role-labels";
 import { useAuthStore } from "@/stores/auth-store";
 import { useDashboardStore } from "@/stores/dashboard-store";
 
@@ -100,7 +101,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </span>
           <span className="sidebar-user-copy">
             <strong>{user?.displayName}</strong>
-            <small>{user?.role}</small>
+            <small>{user ? roleLabels[user.role] : null}</small>
           </span>
         </div>
         <Button

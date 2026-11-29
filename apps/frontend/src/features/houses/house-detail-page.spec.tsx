@@ -99,7 +99,7 @@ describe("HouseDetailPage", () => {
       screen.getByRole("status", { name: "กำลังโหลดรายละเอียดบ้าน" }),
     ).toBeInTheDocument();
     expect(
-      await screen.findByText("ยังไม่มีประวัติ Violation"),
+      await screen.findByText("ยังไม่มีประวัติการกระทำผิด"),
     ).toBeInTheDocument();
   });
 
@@ -142,7 +142,7 @@ describe("HouseDetailPage", () => {
       "href",
       "/",
     );
-    expect(screen.getByText("Cycle ปัจจุบัน")).toBeInTheDocument();
+    expect(screen.getByText("รอบปัจจุบัน")).toBeInTheDocument();
     expect(
       within(screen.getByRole("region", { name: "สรุปบ้าน" })).getByText(
         "฿1,000",
@@ -152,10 +152,10 @@ describe("HouseDetailPage", () => {
       screen
         .getAllByRole("heading", { level: 2 })
         .map((heading) => heading.textContent),
-    ).toEqual(["ประวัติ Cycle", "Cycle 2", "Cycle 1"]);
+    ).toEqual(["ประวัติรอบ", "รอบที่ 2", "รอบที่ 1"]);
     expect(
       within(
-        screen.getByRole("region", { name: "จอดรถผิดระเบียบ Cycle 2" }),
+        screen.getByRole("region", { name: "จอดรถผิดระเบียบ รอบที่ 2" }),
       ).getByRole("table"),
     ).toHaveClass("cycle-table");
   });
@@ -192,7 +192,7 @@ describe("HouseDetailPage", () => {
     expect(within(pet).getByText("฿500")).toBeInTheDocument();
     expect(
       within(
-        screen.getByRole("region", { name: "สัตว์เลี้ยงขับถ่าย Cycle 1" }),
+        screen.getByRole("region", { name: "สัตว์เลี้ยงขับถ่าย รอบที่ 1" }),
       ).getByText("สัตว์เลี้ยงขับถ่าย"),
     ).toBeInTheDocument();
   });
@@ -207,12 +207,12 @@ describe("HouseDetailPage", () => {
 
     expect(
       within(
-        await screen.findByRole("region", { name: "จอดรถผิดระเบียบ Cycle 2" }),
+        await screen.findByRole("region", { name: "จอดรถผิดระเบียบ รอบที่ 2" }),
       ).getByText("กติกาใหม่: แจ้งเตือน 1 ครั้ง"),
     ).toBeInTheDocument();
     expect(
       within(
-        screen.getByRole("region", { name: "จอดรถผิดระเบียบ Cycle 1" }),
+        screen.getByRole("region", { name: "จอดรถผิดระเบียบ รอบที่ 1" }),
       ).getByText("กติกาเดิม: แจ้งเตือน 2 ครั้ง"),
     ).toBeInTheDocument();
   });
@@ -225,7 +225,7 @@ describe("HouseDetailPage", () => {
     });
 
     const cycle = await screen.findByRole("region", {
-      name: "จอดรถผิดระเบียบ Cycle 2",
+      name: "จอดรถผิดระเบียบ รอบที่ 2",
     });
     const rows = within(cycle).getAllByRole("row").slice(1);
 
@@ -249,43 +249,43 @@ describe("HouseDetailPage", () => {
     expect(screen.getByText("receipt-001")).toBeInTheDocument();
     expect(
       screen.getByRole("button", {
-        name: "บันทึกชำระ Violation ครั้งที่ 3",
+        name: "บันทึกชำระค่าปรับครั้งที่ 3",
       }),
     ).toBeInTheDocument();
     expect(
       screen.queryByRole("button", {
-        name: "ยกเลิก Violation ครั้งที่ 3",
+        name: "ยกเลิกการกระทำผิดครั้งที่ 3",
       }),
     ).toBeInTheDocument();
     expect(
       screen.queryByRole("button", {
-        name: "ยกเลิก Violation ครั้งที่ 1",
+        name: "ยกเลิกการกระทำผิดครั้งที่ 1",
       }),
     ).toBeInTheDocument();
     expect(
       screen.queryByRole("button", {
-        name: "ยกเลิก Violation ครั้งที่ null",
+        name: "ยกเลิกการกระทำผิดครั้งที่ null",
       }),
     ).not.toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "แก้ไข Violation ครั้งที่ 1" }),
+      screen.getByRole("button", { name: "แก้ไขการกระทำผิดครั้งที่ 1" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "แก้ไข Violation ครั้งที่ 3" }),
+      screen.getByRole("button", { name: "แก้ไขการกระทำผิดครั้งที่ 3" }),
     ).toBeInTheDocument();
     expect(
       screen.queryByRole("button", {
-        name: "แก้ไข Violation ครั้งที่ null",
+        name: "แก้ไขการกระทำผิดครั้งที่ null",
       }),
     ).not.toBeInTheDocument();
     const firstViolationRow = screen
-      .getByRole("button", { name: "แก้ไข Violation ครั้งที่ 1" })
+      .getByRole("button", { name: "แก้ไขการกระทำผิดครั้งที่ 1" })
       .closest("tr");
     expect(
       within(firstViolationRow as HTMLTableRowElement)
         .getAllByRole("button")
         .map((button) => button.getAttribute("aria-label")),
-    ).toEqual(["แก้ไข Violation ครั้งที่ 1", "ยกเลิก Violation ครั้งที่ 1"]);
+    ).toEqual(["แก้ไขการกระทำผิดครั้งที่ 1", "ยกเลิกการกระทำผิดครั้งที่ 1"]);
   });
 
   it("hides edit and cancel actions for cancelled, closed, or paid cycles", async () => {
@@ -332,10 +332,10 @@ describe("HouseDetailPage", () => {
     await screen.findByRole("heading", { name: "R5-001" });
 
     expect(
-      screen.queryByRole("button", { name: /ยกเลิก Violation/ }),
+      screen.queryByRole("button", { name: /ยกเลิกการกระทำผิด/ }),
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: /แก้ไข Violation/ }),
+      screen.queryByRole("button", { name: /แก้ไขการกระทำผิด/ }),
     ).not.toBeInTheDocument();
   });
 
@@ -364,17 +364,17 @@ describe("HouseDetailPage", () => {
     });
     await screen.findByRole("heading", { name: "R5-001" });
 
-    await user.click(screen.getByRole("button", { name: "เพิ่ม Violation" }));
+    await user.click(screen.getByRole("button", { name: "บันทึกการกระทำผิด" }));
     expect(
-      screen.getByRole("dialog", { name: "เพิ่ม Violation" }),
+      screen.getByRole("dialog", { name: "บันทึกการกระทำผิด" }),
     ).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "ปิด" }));
 
     await user.click(
-      screen.getByRole("button", { name: "แก้ไข Violation ครั้งที่ 2" }),
+      screen.getByRole("button", { name: "แก้ไขการกระทำผิดครั้งที่ 2" }),
     );
     expect(
-      screen.getByRole("dialog", { name: "แก้ไข Violation" }),
+      screen.getByRole("dialog", { name: "แก้ไขการกระทำผิด" }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "เลือกวันที่ วันเวลาเกิดเหตุ" }),
@@ -386,21 +386,21 @@ describe("HouseDetailPage", () => {
     await user.click(screen.getByRole("button", { name: "ปิด" }));
 
     await user.click(
-      screen.getByRole("button", { name: "ยกเลิก Violation ครั้งที่ 2" }),
+      screen.getByRole("button", { name: "ยกเลิกการกระทำผิดครั้งที่ 2" }),
     );
     expect(
-      screen.getByRole("dialog", { name: "ยกเลิก Violation ครั้งที่ 2" }),
+      screen.getByRole("dialog", { name: "ยกเลิกการกระทำผิดครั้งที่ 2" }),
     ).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "ปิด" }));
 
     await user.click(
       screen.getByRole("button", {
-        name: "บันทึกชำระ Violation ครั้งที่ 3",
+        name: "บันทึกชำระค่าปรับครั้งที่ 3",
       }),
     );
     expect(
       screen.getByRole("dialog", {
-        name: "บันทึกชำระ Fine ครั้งที่ 3",
+        name: "บันทึกชำระค่าปรับครั้งที่ 3",
       }),
     ).toBeInTheDocument();
   });
@@ -454,7 +454,7 @@ describe("HouseDetailPage", () => {
     await screen.findByRole("heading", { name: "R5-001" });
 
     await user.click(
-      screen.getByRole("button", { name: "แก้ไข Violation ครั้งที่ 3" }),
+      screen.getByRole("button", { name: "แก้ไขการกระทำผิดครั้งที่ 3" }),
     );
     await user.click(
       screen.getByRole("button", { name: "เลือกวันที่ วันเวลาเกิดเหตุ" }),
@@ -469,9 +469,9 @@ describe("HouseDetailPage", () => {
     const noteInput = screen.getByLabelText("หมายเหตุ");
     await user.clear(noteInput);
     await user.type(noteInput, "แก้ลำดับแล้ว");
-    await user.click(screen.getByRole("button", { name: "บันทึก Violation" }));
+    await user.click(screen.getByRole("button", { name: "บันทึก" }));
 
-    expect(await screen.findByText("แก้ไข Violation แล้ว")).toBeInTheDocument();
+    expect(await screen.findByText("แก้ไขการกระทำผิดแล้ว")).toBeInTheDocument();
     await waitFor(() =>
       expect(parkingApi.updateViolation).toHaveBeenCalledWith(
         "R5-001",
@@ -485,7 +485,7 @@ describe("HouseDetailPage", () => {
     expect(parkingApi.getHouse).toHaveBeenCalledTimes(2);
 
     const cycle = screen.getByRole("region", {
-      name: "จอดรถผิดระเบียบ Cycle 2",
+      name: "จอดรถผิดระเบียบ รอบที่ 2",
     });
     const rows = within(cycle).getAllByRole("row").slice(1);
     expect(rows.map((row) => row.dataset.violationId)).toEqual([
@@ -497,7 +497,7 @@ describe("HouseDetailPage", () => {
     expect(within(rows[0]!).getByText("แก้ลำดับแล้ว")).toBeInTheDocument();
     expect(within(rows[0]!).getByText("แจ้งเตือน")).toBeInTheDocument();
     expect(within(rows[0]!).getByText("฿0")).toBeInTheDocument();
-    expect(within(rows[2]!).getByText("รอชำระ Fine")).toBeInTheDocument();
+    expect(within(rows[2]!).getByText("รอชำระค่าปรับ")).toBeInTheDocument();
     expect(within(rows[2]!).getByText("฿1,000")).toBeInTheDocument();
   });
 });

@@ -52,8 +52,20 @@ jobs:
       - name: Backend e2e
         run: pnpm --filter backend test:e2e
 
+  sast:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      # Settings live in bearer.yml; reviewed false positives in bearer.ignore.
+      # Fails on critical/high/medium findings.
+      - name: Bearer SAST
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src bearer/bearer:v2.1.3 \
+            scan . --quiet --hide-progress-bar
+
   images:
-    needs: check
+    needs: [check, sast]
     # Build on every push so a broken Dockerfile shows up before main;
     # only main pushes the result.
     if: github.event_name == 'push'

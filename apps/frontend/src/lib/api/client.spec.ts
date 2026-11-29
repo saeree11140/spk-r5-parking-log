@@ -79,7 +79,7 @@ describe("apiClient", () => {
 
     await expect(
       apiClient.get("/domain", { adapter: rejectWith(error) }),
-    ).rejects.toEqual(new ApiError("House not found", "HOUSE_NOT_FOUND", 404));
+    ).rejects.toEqual(new ApiError("ไม่พบบ้าน", "HOUSE_NOT_FOUND", 404));
   });
 
   it("normalizes a timeout without exposing transport details", async () => {
@@ -244,19 +244,13 @@ describe("apiClient", () => {
               message: "Cycle is closed",
               statusCode: 409,
             };
-      throw new AxiosError(
-        data.message,
-        "ERR_BAD_REQUEST",
+      throw new AxiosError(data.message, "ERR_BAD_REQUEST", config, undefined, {
         config,
-        undefined,
-        {
-          config,
-          data,
-          headers: {},
-          status: data.statusCode,
-          statusText: "Request failed",
-        },
-      );
+        data,
+        headers: {},
+        status: data.statusCode,
+        statusText: "Request failed",
+      });
     };
 
     try {
@@ -264,7 +258,7 @@ describe("apiClient", () => {
         apiClient.post("/houses/R5-055/violations", {}),
       ).rejects.toMatchObject({
         code: "CYCLE_CLOSED",
-        message: "Cycle is closed",
+        message: "รอบนี้ปิดแล้ว",
         statusCode: 409,
       });
       expect(onAuthExpired).not.toHaveBeenCalled();

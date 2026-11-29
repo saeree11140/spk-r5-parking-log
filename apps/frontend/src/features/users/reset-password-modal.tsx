@@ -59,7 +59,7 @@ export function ResetPasswordModal({
       onClose={onClose}
       open={open}
       pending={mutation.isPending}
-      title={`Reset Password — ${target?.username ?? ""}`}
+      title={`รีเซ็ตรหัสผ่าน — ${target?.username ?? ""}`}
     >
       <form
         className="form-stack"
@@ -77,7 +77,7 @@ export function ResetPasswordModal({
           <p className="form-error" role="alert">
             {mutation.error instanceof Error
               ? mutation.error.message
-              : "Reset Password ไม่สำเร็จ"}
+              : "รีเซ็ตรหัสผ่านไม่สำเร็จ"}
           </p>
         ) : null}
       </form>

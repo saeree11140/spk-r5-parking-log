@@ -39,7 +39,7 @@ export function CancelViolationModal({
     onSuccess: async () => {
       await invalidateParkingQueries(queryClient, houseCode);
       form.reset();
-      onSuccess("ยกเลิก Violation แล้ว");
+      onSuccess("ยกเลิกการกระทำผิดแล้ว");
       onClose();
     },
   });
@@ -81,7 +81,7 @@ export function CancelViolationModal({
       onClose={close}
       open={open}
       pending={mutation.isPending}
-      title={`ยกเลิก Violation ครั้งที่ ${violation.sequenceNumber}`}
+      title={`ยกเลิกการกระทำผิดครั้งที่ ${violation.sequenceNumber}`}
     >
       <form className="form-stack" id="cancel-violation-form" onSubmit={submit}>
         <p className="confirmation-copy">

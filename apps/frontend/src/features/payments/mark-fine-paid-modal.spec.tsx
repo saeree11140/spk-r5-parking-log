@@ -162,7 +162,7 @@ describe("MarkFinePaidModal", () => {
   it("keeps the modal open after a domain error", async () => {
     const user = userEvent.setup();
     vi.spyOn(parkingApi, "markFinePaid").mockRejectedValue(
-      new ApiError("Fine ถูกชำระแล้ว", "FINE_ALREADY_PAID", 409),
+      new ApiError("ค่าปรับนี้ชำระแล้ว", "FINE_ALREADY_PAID", 409),
     );
     renderWithQueryClient(
       <MarkFinePaidModal
@@ -176,7 +176,7 @@ describe("MarkFinePaidModal", () => {
 
     await user.click(screen.getByRole("button", { name: "ยืนยันว่าชำระแล้ว" }));
 
-    expect(await screen.findByText("Fine ถูกชำระแล้ว")).toBeInTheDocument();
+    expect(await screen.findByText("ค่าปรับนี้ชำระแล้ว")).toBeInTheDocument();
     expect(screen.getByRole("dialog")).toBeInTheDocument();
   });
 });

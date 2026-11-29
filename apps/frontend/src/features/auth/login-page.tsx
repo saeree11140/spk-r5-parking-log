@@ -49,13 +49,13 @@ export function LoginPage() {
         </div>
         <div className="permit-mark" aria-hidden="true">
           R5
-          <span>AUTHORIZED AREA</span>
+          <span>เฉพาะเจ้าหน้าที่</span>
         </div>
         <div>
           <p className="eyebrow">ระบบงานนิติบุคคล</p>
           <h1 id="login-heading">บันทึกชัด ติดตามค่าปรับได้ทุกหลัง</h1>
           <p>
-            พื้นที่สำหรับเจ้าหน้าที่หมู่บ้าน SPK R5 เพื่อดูประวัติ Violation
+            พื้นที่สำหรับเจ้าหน้าที่หมู่บ้าน SPK R5 เพื่อดูประวัติการกระทำผิด
             และสถานะค่าปรับ
           </p>
         </div>
@@ -64,7 +64,7 @@ export function LoginPage() {
       <section className="auth-panel" aria-label="เข้าสู่ระบบ">
         <div className="auth-card">
           <ShieldCheck aria-hidden="true" className="auth-card-icon" />
-          <p className="eyebrow">STAFF ACCESS</p>
+          <p className="eyebrow">สำหรับเจ้าหน้าที่</p>
           <h2>เข้าสู่ระบบ</h2>
           <p className="auth-card-copy">ใช้บัญชีที่ผู้ดูแลระบบสร้างให้</p>
 

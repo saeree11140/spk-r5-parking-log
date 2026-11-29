@@ -41,7 +41,7 @@ export function ChangePasswordPage() {
         <span className="password-icon">
           <LockKeyhole aria-hidden="true" />
         </span>
-        <p className="eyebrow">SECURITY REQUIRED</p>
+        <p className="eyebrow">ต้องเปลี่ยนรหัสผ่าน</p>
         <h1>ตั้งรหัสผ่านใหม่ก่อนเริ่มใช้งาน</h1>
         <p>
           รหัสผ่านต้องยาว 12–128 ตัวอักษร และมีตัวพิมพ์ใหญ่ ตัวพิมพ์เล็ก

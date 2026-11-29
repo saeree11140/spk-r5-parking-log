@@ -106,7 +106,7 @@ export function HouseDetailPage({ houseCode }: { houseCode: string }) {
               }}
               variant="primary"
             >
-              เพิ่ม Violation
+              บันทึกการกระทำผิด
             </Button>
           ) : null}
         </div>
@@ -115,8 +115,8 @@ export function HouseDetailPage({ houseCode }: { houseCode: string }) {
       <HouseSummary currentCycles={currentCycles} />
       {house.cycles.length === 0 ? (
         <EmptyState
-          description="เมื่อบันทึก Violation ครั้งแรก ระบบจะสร้าง Cycle ให้อัตโนมัติ"
-          title="ยังไม่มีประวัติ Violation"
+          description="เมื่อบันทึกการกระทำผิดครั้งแรก ระบบจะสร้างรอบให้อัตโนมัติ"
+          title="ยังไม่มีประวัติการกระทำผิด"
         />
       ) : (
         <CycleHistory

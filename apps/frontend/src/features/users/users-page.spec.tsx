@@ -46,7 +46,7 @@ describe("UsersPage", () => {
     await renderWithRouter(<UsersPage />, { path: "/users" });
 
     expect(await screen.findByText("staff.one")).toBeInTheDocument();
-    expect(screen.getByText("STAFF")).toBeInTheDocument();
+    expect(screen.getByText("เจ้าหน้าที่")).toBeInTheDocument();
     expect(screen.getByText("รอเปลี่ยนรหัสผ่าน")).toBeInTheDocument();
   });
 
