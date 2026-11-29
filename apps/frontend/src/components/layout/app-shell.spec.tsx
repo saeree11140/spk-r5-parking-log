@@ -24,7 +24,7 @@ describe("AppShell", () => {
     await renderWithRouter(<AppShell>content</AppShell>, { path: "$" });
 
     expect(screen.getByText("นิติบุคคล")).toBeInTheDocument();
-    expect(screen.getByText("ADMIN")).toBeInTheDocument();
+    expect(screen.getByText("ผู้ดูแลระบบ")).toBeInTheDocument();
     expect(
       screen
         .getAllByRole("link", { name: "ผู้ใช้งาน" })

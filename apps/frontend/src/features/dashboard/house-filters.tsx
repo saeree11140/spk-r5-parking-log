@@ -1,17 +1,14 @@
 import { Search } from "lucide-react";
 
-import {
-  type HouseFilter,
-  useDashboardStore,
-} from "@/stores/dashboard-store";
+import { type HouseFilter, useDashboardStore } from "@/stores/dashboard-store";
 
 import { CategoryFilterSelect } from "./category-filter-select";
 
 const filterOptions: Array<{ label: string; value: HouseFilter }> = [
   { label: "ทั้งหมด", value: "ALL" },
-  { label: "มี Violation", value: "ACTIVE_VIOLATIONS" },
-  { label: "มี Fine รอชำระ", value: "PENDING_FINE" },
-  { label: "ไม่มีประวัติใน Cycle ปัจจุบัน", value: "NO_CURRENT_ACTIVITY" },
+  { label: "มีการกระทำผิด", value: "ACTIVE_VIOLATIONS" },
+  { label: "มีค่าปรับรอชำระ", value: "PENDING_FINE" },
+  { label: "ไม่มีประวัติในรอบปัจจุบัน", value: "NO_CURRENT_ACTIVITY" },
   { label: "บ้านปิดใช้งาน", value: "INACTIVE" },
 ];
 

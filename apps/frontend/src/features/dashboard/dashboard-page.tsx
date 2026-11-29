@@ -1,4 +1,3 @@
-
 import { useQuery } from "@tanstack/react-query";
 import { RefreshCw } from "lucide-react";
 
@@ -26,7 +25,7 @@ export function DashboardPage() {
 
   if (housesQuery.isPending) {
     return (
-      <div aria-label="กำลังโหลด Dashboard" className="page-stack" role="status">
+      <div aria-label="กำลังโหลดภาพรวม" className="page-stack" role="status">
         <DashboardHeader onRefresh={() => undefined} refreshing />
         <DashboardSummarySkeleton />
       </div>
@@ -65,7 +64,7 @@ export function DashboardPage() {
       <DashboardSummary metrics={getDashboardMetrics(houses, categoryFilter)} />
       {houses.length === 0 ? (
         <EmptyState
-          description="ตรวจสอบว่า Backend และฐานข้อมูลพร้อมใช้งาน"
+          description="ตรวจสอบว่าเซิร์ฟเวอร์และฐานข้อมูลพร้อมใช้งาน"
           title="ยังไม่มีข้อมูลบ้าน"
         />
       ) : null}
@@ -85,7 +84,7 @@ function DashboardHeader({
       <div>
         <p className="eyebrow">SPK R5 PARKING LOG</p>
         <h1>ภาพรวมบ้าน</h1>
-        <p>ตรวจสอบ Violation และ Fine ของบ้าน 164 หลัง</p>
+        <p>ตรวจสอบการกระทำผิดและค่าปรับของบ้าน 164 หลัง</p>
       </div>
       <Button
         aria-label="รีเฟรชข้อมูลบ้าน"

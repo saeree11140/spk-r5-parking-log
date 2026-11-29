@@ -89,7 +89,7 @@ export function MarkFinePaidModal({
       onClose={close}
       open={open}
       pending={mutation.isPending}
-      title={`บันทึกชำระ Fine ครั้งที่ ${violation.sequenceNumber}`}
+      title={`บันทึกชำระค่าปรับครั้งที่ ${violation.sequenceNumber}`}
     >
       <form
         className="form-stack"
@@ -97,7 +97,7 @@ export function MarkFinePaidModal({
         onSubmit={form.handleSubmit((values) => mutation.mutate(values))}
       >
         <div className="fine-summary">
-          <span>ยอด Fine</span>
+          <span>ยอดค่าปรับ</span>
           <strong>{formatBaht(violation.fine?.amountBaht ?? 0)}</strong>
         </div>
         <p className="confirmation-copy">

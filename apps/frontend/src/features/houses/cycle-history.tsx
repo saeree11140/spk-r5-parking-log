@@ -21,7 +21,7 @@ interface CycleHistoryProps {
 const violationLabels: Record<ViolationResponse["status"], string> = {
   CANCELLED: "ยกเลิก",
   PAID: "ชำระแล้ว",
-  PENDING_FINE: "รอชำระ Fine",
+  PENDING_FINE: "รอชำระค่าปรับ",
   WARNING: "แจ้งเตือน",
 };
 
@@ -63,21 +63,21 @@ export function CycleHistory({
 
   return (
     <section className="history-stack">
-      <h2>ประวัติ Cycle</h2>
+      <h2>ประวัติรอบ</h2>
       {sortedCycles.map((cycle) => {
         const cancellationAllowed =
           cycle.status === "OPEN" && cycle.paidFineCount === 0;
 
         return (
           <article
-            aria-label={`${cycle.category.name} Cycle ${cycle.cycleNumber}`}
+            aria-label={`${cycle.category.name} รอบที่ ${cycle.cycleNumber}`}
             className="cycle-card"
             key={cycle.id}
             role="region"
           >
             <header className="cycle-header">
               <div>
-                <h2>Cycle {cycle.cycleNumber}</h2>
+                <h2>รอบที่ {cycle.cycleNumber}</h2>
                 <p className="cycle-category">{cycle.category.name}</p>
                 <p>
                   เปิด {formatThaiDateTime(cycle.openedAt)}
@@ -93,7 +93,7 @@ export function CycleHistory({
             </header>
             <dl className="cycle-totals">
               <div>
-                <dt>ยอด Fine รวม</dt>
+                <dt>ยอดค่าปรับรวม</dt>
                 <dd>{formatBaht(cycle.totalFineAmountBaht)}</dd>
               </div>
               <div>
@@ -113,7 +113,7 @@ export function CycleHistory({
                     <th scope="col">วันเวลาเกิดเหตุ</th>
                     <th scope="col">หมายเหตุ</th>
                     <th scope="col">สถานะ</th>
-                    <th scope="col">Fine</th>
+                    <th scope="col">ค่าปรับ</th>
                     <th scope="col">การชำระ</th>
                     <th scope="col">จัดการ</th>
                   </tr>
@@ -168,7 +168,7 @@ export function CycleHistory({
                           <div className="row-actions">
                             {canMarkPaid ? (
                               <Button
-                                aria-label={`บันทึกชำระ Violation ครั้งที่ ${violation.sequenceNumber}`}
+                                aria-label={`บันทึกชำระค่าปรับครั้งที่ ${violation.sequenceNumber}`}
                                 onClick={() => onMarkPaid?.(violation)}
                                 variant="primary"
                               >
@@ -177,7 +177,7 @@ export function CycleHistory({
                             ) : null}
                             {canEdit ? (
                               <Button
-                                aria-label={`แก้ไข Violation ครั้งที่ ${violation.sequenceNumber}`}
+                                aria-label={`แก้ไขการกระทำผิดครั้งที่ ${violation.sequenceNumber}`}
                                 onClick={() =>
                                   onEditViolation?.(violation, cycle)
                                 }
@@ -188,7 +188,7 @@ export function CycleHistory({
                             ) : null}
                             {canCancel ? (
                               <Button
-                                aria-label={`ยกเลิก Violation ครั้งที่ ${violation.sequenceNumber}`}
+                                aria-label={`ยกเลิกการกระทำผิดครั้งที่ ${violation.sequenceNumber}`}
                                 onClick={() => onCancelViolation?.(violation)}
                                 variant="ghost"
                               >

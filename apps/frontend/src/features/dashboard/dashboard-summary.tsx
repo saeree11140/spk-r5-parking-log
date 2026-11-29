@@ -6,19 +6,18 @@ export function formatBaht(amountBaht: number): string {
   return `฿${numberFormatter.format(amountBaht)}`;
 }
 
-export function DashboardSummary({
-  metrics,
-}: {
-  metrics: DashboardMetrics;
-}) {
+export function DashboardSummary({ metrics }: { metrics: DashboardMetrics }) {
   const items = [
-    { label: "บ้านทั้งหมด", value: numberFormatter.format(metrics.totalHouses) },
     {
-      label: "บ้านที่มี Violation",
+      label: "บ้านทั้งหมด",
+      value: numberFormatter.format(metrics.totalHouses),
+    },
+    {
+      label: "บ้านที่มีการกระทำผิด",
       value: numberFormatter.format(metrics.activeViolationHouseCount),
     },
     {
-      label: "Fine รอชำระ",
+      label: "ค่าปรับรอชำระ",
       value: numberFormatter.format(metrics.pendingFineCount),
     },
     {
@@ -44,7 +43,7 @@ export function DashboardSummarySkeleton() {
     <section aria-label="กำลังโหลดสรุปภาพรวม" className="metric-grid">
       {Array.from({ length: 4 }, (_, index) => (
         <article
-          aria-label="กำลังโหลด KPI"
+          aria-label="กำลังโหลดตัวเลขสรุป"
           className="metric-card"
           key={index}
         >

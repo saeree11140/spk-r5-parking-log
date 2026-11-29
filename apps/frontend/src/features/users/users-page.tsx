@@ -47,9 +47,9 @@ export function UsersPage() {
     <div className="page-stack">
       <header className="page-header">
         <div>
-          <p className="eyebrow">ADMIN · ACCESS CONTROL</p>
+          <p className="eyebrow">ผู้ดูแลระบบ · จัดการสิทธิ์</p>
           <h1>ผู้ใช้งาน</h1>
-          <p>สร้างบัญชี กำหนดสิทธิ์ และ Reset Password ของเจ้าหน้าที่</p>
+          <p>สร้างบัญชี กำหนดสิทธิ์ และรีเซ็ตรหัสผ่านของเจ้าหน้าที่</p>
         </div>
         <Button
           icon={Plus}
@@ -79,7 +79,7 @@ export function UsersPage() {
               สร้างผู้ใช้คนแรก
             </Button>
           }
-          description="เริ่มเพิ่ม ADMIN หรือ STAFF เพื่อใช้งานระบบ"
+          description="เริ่มเพิ่มผู้ดูแลระบบหรือเจ้าหน้าที่เพื่อใช้งานระบบ"
           title="ยังไม่มีผู้ใช้งาน"
         />
       ) : (

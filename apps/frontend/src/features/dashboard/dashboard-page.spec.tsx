@@ -90,9 +90,9 @@ describe("DashboardPage", () => {
     renderWithQueryClient(<DashboardPage />);
 
     expect(
-      screen.getByRole("status", { name: "กำลังโหลด Dashboard" }),
+      screen.getByRole("status", { name: "กำลังโหลดภาพรวม" }),
     ).toBeInTheDocument();
-    expect(screen.getAllByLabelText("กำลังโหลด KPI")).toHaveLength(4);
+    expect(screen.getAllByLabelText("กำลังโหลดตัวเลขสรุป")).toHaveLength(4);
   });
 
   it("shows a safe network error and retries the query", async () => {

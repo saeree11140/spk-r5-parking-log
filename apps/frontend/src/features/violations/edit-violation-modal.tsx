@@ -60,7 +60,7 @@ export function EditViolationModal({
     onSuccess: async () => {
       await invalidateParkingQueries(queryClient, houseCode);
       form.reset();
-      onSuccess("แก้ไข Violation แล้ว");
+      onSuccess("แก้ไขการกระทำผิดแล้ว");
       onClose();
     },
   });
@@ -95,7 +95,7 @@ export function EditViolationModal({
             type="submit"
             variant="primary"
           >
-            {mutation.isPending ? "กำลังบันทึก..." : "บันทึก Violation"}
+            {mutation.isPending ? "กำลังบันทึก..." : "บันทึก"}
           </Button>
         </>
       }
@@ -103,7 +103,7 @@ export function EditViolationModal({
       onClose={close}
       open={open}
       pending={mutation.isPending}
-      title="แก้ไข Violation"
+      title="แก้ไขการกระทำผิด"
     >
       <form
         className="form-stack"

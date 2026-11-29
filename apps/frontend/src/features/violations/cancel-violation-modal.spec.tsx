@@ -33,9 +33,7 @@ describe("CancelViolationModal", () => {
     );
 
     expect(
-      screen.getByText(
-        "ระบบจะเก็บประวัติการยกเลิกและคำนวณลำดับกับค่าปรับใหม่",
-      ),
+      screen.getByText("ระบบจะเก็บประวัติการยกเลิกและคำนวณลำดับกับค่าปรับใหม่"),
     ).toBeInTheDocument();
     await user.type(screen.getByLabelText("เหตุผลที่ยกเลิก"), "ผิด");
     await user.click(screen.getByRole("button", { name: "ยืนยันการยกเลิก" }));
@@ -83,18 +81,14 @@ describe("CancelViolationModal", () => {
     expect(
       queryClient.getQueryState(queryKeys.house("R5-001"))?.isInvalidated,
     ).toBe(true);
-    expect(onSuccess).toHaveBeenCalledWith("ยกเลิก Violation แล้ว");
+    expect(onSuccess).toHaveBeenCalledWith("ยกเลิกการกระทำผิดแล้ว");
     expect(onClose).toHaveBeenCalledOnce();
   });
 
   it("translates concurrent modification and keeps the modal open", async () => {
     const user = userEvent.setup();
     vi.spyOn(parkingApi, "cancelViolation").mockRejectedValue(
-      new ApiError(
-        "Concurrent modification",
-        "CONCURRENT_MODIFICATION",
-        409,
-      ),
+      new ApiError("Concurrent modification", "CONCURRENT_MODIFICATION", 409),
     );
     renderWithQueryClient(
       <CancelViolationModal
@@ -106,10 +100,7 @@ describe("CancelViolationModal", () => {
       />,
     );
 
-    await user.type(
-      screen.getByLabelText("เหตุผลที่ยกเลิก"),
-      "บันทึกผิดบ้าน",
-    );
+    await user.type(screen.getByLabelText("เหตุผลที่ยกเลิก"), "บันทึกผิดบ้าน");
     await user.click(screen.getByRole("button", { name: "ยืนยันการยกเลิก" }));
 
     expect(

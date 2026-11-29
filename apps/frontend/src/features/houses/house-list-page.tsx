@@ -71,7 +71,7 @@ export function HouseListPage() {
       />
       {houses.length === 0 ? (
         <EmptyState
-          description="ตรวจสอบว่า Backend และฐานข้อมูลพร้อมใช้งาน"
+          description="ตรวจสอบว่าเซิร์ฟเวอร์และฐานข้อมูลพร้อมใช้งาน"
           title="ยังไม่มีข้อมูลบ้าน"
         />
       ) : (

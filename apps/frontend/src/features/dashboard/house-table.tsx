@@ -23,8 +23,8 @@ export function HouseTable({
             <tr>
               <th scope="col">รหัสบ้าน</th>
               <th scope="col">เลขที่บ้าน</th>
-              <th scope="col">Violation ปัจจุบัน</th>
-              <th scope="col">Fine รอชำระ</th>
+              <th scope="col">การกระทำผิดรอบปัจจุบัน</th>
+              <th scope="col">ค่าปรับรอชำระ</th>
               <th scope="col">ยอดค้าง</th>
               <th scope="col">สถานะ</th>
               <th scope="col">จัดการ</th>

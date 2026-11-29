@@ -71,7 +71,7 @@ export function ViolationCategoriesPage() {
     <div className="page-stack">
       <header className="page-header">
         <div>
-          <p className="eyebrow">SETTINGS · VIOLATION CATEGORIES</p>
+          <p className="eyebrow">ตั้งค่า · หมวดการกระทำผิด</p>
           <h1>หมวดการกระทำผิด</h1>
           <p>
             เพิ่ม เปลี่ยนชื่อ หรือปิดใช้งานหมวด
@@ -211,7 +211,7 @@ export function ViolationCategoriesPage() {
         title={`ปิดใช้งาน ${confirm.target?.name ?? "หมวด"}`}
       >
         <p className="confirmation-copy">
-          บันทึก Violation ใหม่ในหมวดนี้ไม่ได้อีก แต่รายการในรอบที่ยังเปิดอยู่
+          บันทึกการกระทำผิดใหม่ในหมวดนี้ไม่ได้อีก แต่รายการในรอบที่ยังเปิดอยู่
           ยังจ่ายค่าปรับ ยกเลิก และแก้ไขได้ตามปกติ
         </p>
         {setActive.isError ? (

@@ -12,6 +12,7 @@ import {
   type EditUserFormValues,
 } from "@/lib/forms/user-schemas";
 import { userKeys } from "@/lib/query/keys";
+import { roleLabels } from "@/lib/role-labels";
 
 export function EditUserModal({
   onClose,
@@ -81,8 +82,8 @@ export function EditUserModal({
         <label className="select-field">
           <span>สิทธิ์</span>
           <select {...form.register("role")}>
-            <option value="STAFF">STAFF</option>
-            <option value="ADMIN">ADMIN</option>
+            <option value="STAFF">{roleLabels.STAFF}</option>
+            <option value="ADMIN">{roleLabels.ADMIN}</option>
           </select>
         </label>
         {mutation.isError ? (

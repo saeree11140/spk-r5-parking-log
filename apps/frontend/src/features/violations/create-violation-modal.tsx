@@ -57,7 +57,7 @@ export function CreateViolationModal({
     onSuccess: async () => {
       await invalidateParkingQueries(queryClient, houseCode);
       form.reset();
-      onSuccess("บันทึก Violation แล้ว");
+      onSuccess("บันทึกการกระทำผิดแล้ว");
       onClose();
     },
     onError: async (error) => {
@@ -98,7 +98,7 @@ export function CreateViolationModal({
             type="submit"
             variant="primary"
           >
-            {mutation.isPending ? "กำลังบันทึก..." : "บันทึก Violation"}
+            {mutation.isPending ? "กำลังบันทึก..." : "บันทึก"}
           </Button>
         </>
       }
@@ -106,7 +106,7 @@ export function CreateViolationModal({
       onClose={close}
       open={open}
       pending={mutation.isPending}
-      title="เพิ่ม Violation"
+      title="บันทึกการกระทำผิด"
     >
       <form
         className="form-stack"

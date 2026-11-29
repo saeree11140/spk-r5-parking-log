@@ -3,6 +3,7 @@ import { KeyRound, Pencil, Power } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { roleLabels } from "@/lib/role-labels";
 
 export function UserTable({
   currentUser,
@@ -40,7 +41,7 @@ export function UserTable({
                   <StatusBadge
                     tone={user.role === "ADMIN" ? "info" : "neutral"}
                   >
-                    {user.role}
+                    {roleLabels[user.role]}
                   </StatusBadge>
                 </td>
                 <td>
@@ -65,7 +66,7 @@ export function UserTable({
                     />
                     {user.id !== currentUser.id ? (
                       <Button
-                        aria-label={`Reset Password ${user.username}`}
+                        aria-label={`รีเซ็ตรหัสผ่าน ${user.username}`}
                         icon={KeyRound}
                         onClick={() => onResetPassword(user)}
                         variant="ghost"

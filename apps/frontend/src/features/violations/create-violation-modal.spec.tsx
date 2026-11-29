@@ -50,7 +50,7 @@ describe("CreateViolationModal", () => {
     ).toEqual(["เลือกหมวด", "จอดรถผิดระเบียบ", "สัตว์เลี้ยงขับถ่าย"]);
     expect(select).toHaveValue("");
 
-    await user.click(screen.getByRole("button", { name: "บันทึก Violation" }));
+    await user.click(screen.getByRole("button", { name: "บันทึก" }));
 
     expect(await screen.findByText("กรุณาเลือกหมวด")).toBeInTheDocument();
     expect(parkingApi.createViolation).not.toHaveBeenCalled();
@@ -104,7 +104,7 @@ describe("CreateViolationModal", () => {
       { id: "category-pet", isActive: true, name: "สัตว์เลี้ยงขับถ่าย" },
     ]);
 
-    await user.click(screen.getByRole("button", { name: "บันทึก Violation" }));
+    await user.click(screen.getByRole("button", { name: "บันทึก" }));
 
     expect(
       await screen.findByText("หมวดนี้ถูกปิดใช้งานแล้ว กรุณาเลือกหมวดอื่น"),
@@ -135,7 +135,7 @@ describe("CreateViolationModal", () => {
       "วันเวลาอยู่นอกช่วงที่กำหนด",
     );
     await user.type(screen.getByLabelText("หมายเหตุ"), "ก".repeat(1001));
-    await user.click(screen.getByRole("button", { name: "บันทึก Violation" }));
+    await user.click(screen.getByRole("button", { name: "บันทึก" }));
 
     expect(
       await screen.findByText("หมายเหตุต้องไม่เกิน 1,000 ตัวอักษร"),
@@ -175,7 +175,7 @@ describe("CreateViolationModal", () => {
       await screen.findByRole("option", { name: "จอดรถผิดระเบียบ" }),
     );
     await user.type(screen.getByLabelText("หมายเหตุ"), "  จอดกีดขวาง  ");
-    await user.click(screen.getByRole("button", { name: "บันทึก Violation" }));
+    await user.click(screen.getByRole("button", { name: "บันทึก" }));
 
     await waitFor(() =>
       expect(parkingApi.createViolation).toHaveBeenCalledWith("R5-001", {
@@ -190,7 +190,7 @@ describe("CreateViolationModal", () => {
     expect(
       queryClient.getQueryState(queryKeys.house("R5-001"))?.isInvalidated,
     ).toBe(true);
-    expect(onSuccess).toHaveBeenCalledWith("บันทึก Violation แล้ว");
+    expect(onSuccess).toHaveBeenCalledWith("บันทึกการกระทำผิดแล้ว");
     expect(onClose).toHaveBeenCalledOnce();
   });
 
@@ -213,7 +213,7 @@ describe("CreateViolationModal", () => {
       await screen.findByLabelText("หมวด"),
       await screen.findByRole("option", { name: "จอดรถผิดระเบียบ" }),
     );
-    await user.click(screen.getByRole("button", { name: "บันทึก Violation" }));
+    await user.click(screen.getByRole("button", { name: "บันทึก" }));
 
     expect(await screen.findByText("บ้านนี้ปิดใช้งาน")).toBeInTheDocument();
     expect(screen.getByRole("dialog")).toBeInTheDocument();
