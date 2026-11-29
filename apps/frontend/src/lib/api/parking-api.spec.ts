@@ -142,4 +142,32 @@ describe("parkingApi", () => {
     );
     expect(input).not.toHaveProperty("amountBaht");
   });
+
+  it("sends an evidence photo as multipart, not JSON", async () => {
+    const originalAdapter = apiClient.defaults.adapter;
+    let sent: unknown;
+    apiClient.defaults.adapter = (config) => {
+      sent = config.data;
+      return Promise.resolve({
+        config,
+        data: { id: "evidence-1" },
+        headers: {},
+        status: 201,
+        statusText: "Created",
+      });
+    };
+
+    try {
+      await parkingApi.uploadEvidence(
+        "R5-001",
+        "violation-1",
+        new Blob(["jpeg-bytes"], { type: "image/jpeg" }),
+      );
+    } finally {
+      apiClient.defaults.adapter = originalAdapter;
+    }
+
+    expect(sent).toBeInstanceOf(FormData);
+    expect((sent as FormData).get("file")).toBeInstanceOf(Blob);
+  });
 });

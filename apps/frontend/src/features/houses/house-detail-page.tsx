@@ -14,6 +14,7 @@ import {
   LoadingState,
   SuccessNotice,
 } from "@/components/ui/feedback";
+import { EvidenceModal } from "@/features/evidence/evidence-modal";
 import { MarkFinePaidModal } from "@/features/payments/mark-fine-paid-modal";
 import { CancelViolationModal } from "@/features/violations/cancel-violation-modal";
 import { CreateViolationModal } from "@/features/violations/create-violation-modal";
@@ -34,6 +35,7 @@ type ActiveDialog =
       violation: ViolationResponse;
     }
   | { type: "markPaid"; violation: ViolationResponse }
+  | { type: "evidence"; editable: boolean; violation: ViolationResponse }
   | null;
 
 export function HouseDetailPage({ houseCode }: { houseCode: string }) {
@@ -137,6 +139,15 @@ export function HouseDetailPage({ houseCode }: { houseCode: string }) {
             setSuccessMessage(null);
             setActiveDialog({ type: "markPaid", violation });
           }}
+          onOpenEvidence={(violation, cycle) => {
+            setSuccessMessage(null);
+            setActiveDialog({
+              type: "evidence",
+              editable:
+                cycle.status === "OPEN" && violation.status !== "CANCELLED",
+              violation,
+            });
+          }}
         />
       )}
       <CreateViolationModal
@@ -170,6 +181,14 @@ export function HouseDetailPage({ houseCode }: { houseCode: string }) {
           onClose={() => setActiveDialog(null)}
           onSuccess={setSuccessMessage}
           open
+          violation={activeDialog.violation}
+        />
+      ) : null}
+      {activeDialog?.type === "evidence" ? (
+        <EvidenceModal
+          editable={activeDialog.editable}
+          houseCode={houseCode}
+          onClose={() => setActiveDialog(null)}
           violation={activeDialog.violation}
         />
       ) : null}

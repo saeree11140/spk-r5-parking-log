@@ -285,7 +285,11 @@ describe("HouseDetailPage", () => {
       within(firstViolationRow as HTMLTableRowElement)
         .getAllByRole("button")
         .map((button) => button.getAttribute("aria-label")),
-    ).toEqual(["แก้ไขการกระทำผิดครั้งที่ 1", "ยกเลิกการกระทำผิดครั้งที่ 1"]);
+    ).toEqual([
+      "รูปหลักฐานครั้งที่ 1 (0 รูป)",
+      "แก้ไขการกระทำผิดครั้งที่ 1",
+      "ยกเลิกการกระทำผิดครั้งที่ 1",
+    ]);
   });
 
   it("hides edit and cancel actions for cancelled, closed, or paid cycles", async () => {

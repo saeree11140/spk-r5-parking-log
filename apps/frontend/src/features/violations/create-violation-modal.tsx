@@ -1,6 +1,7 @@
 import type { CreateViolationInput } from "@spk-r5-parking-log/shared-types";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
@@ -15,6 +16,9 @@ import {
 } from "@/lib/forms/schemas";
 import { invalidateParkingQueries, queryKeys } from "@/lib/query/keys";
 import { useViolationCategoriesQuery } from "@/lib/query/use-violation-categories";
+
+import { PhotoPicker } from "@/features/evidence/photo-picker";
+import { uploadEvidenceFiles } from "@/features/evidence/upload-evidence";
 
 import { ViolationFormFields } from "./violation-form-fields";
 
@@ -32,6 +36,7 @@ export function CreateViolationModal({
   open,
 }: CreateViolationModalProps) {
   const queryClient = useQueryClient();
+  const [photos, setPhotos] = useState<File[]>([]);
   const now = new Date();
   const maximumOccurredAt = toDateTimeLocalValue(now);
   const schema = createViolationSchema(now);
@@ -52,12 +57,25 @@ export function CreateViolationModal({
     resolver: zodResolver(schema),
   });
   const mutation = useMutation({
-    mutationFn: (input: CreateViolationInput) =>
-      parkingApi.createViolation(houseCode, input),
-    onSuccess: async () => {
+    // The violation is saved first and the photo follows; a photo that
+    // fails does not undo the violation. More photos (up to the limit) are
+    // added from the evidence dialog.
+    mutationFn: async (input: CreateViolationInput) => {
+      const { violation } = await parkingApi.createViolation(houseCode, input);
+      const failed = await uploadEvidenceFiles(houseCode, violation.id, photos);
+      return { hadPhoto: photos.length > 0, photoFailed: failed.length > 0 };
+    },
+    onSuccess: async ({ hadPhoto, photoFailed }) => {
       await invalidateParkingQueries(queryClient, houseCode);
       form.reset();
-      onSuccess("บันทึกการกระทำผิดแล้ว");
+      setPhotos([]);
+      onSuccess(
+        photoFailed
+          ? "บันทึกการกระทำผิดแล้ว แต่อัปโหลดรูปไม่สำเร็จ กดปุ่มกล้องในแถวนั้นเพื่อเพิ่มรูปอีกครั้ง"
+          : hadPhoto
+            ? "บันทึกการกระทำผิดพร้อมรูปแล้ว"
+            : "บันทึกการกระทำผิดแล้ว",
+      );
       onClose();
     },
     onError: async (error) => {
@@ -74,6 +92,7 @@ export function CreateViolationModal({
     if (mutation.isPending) return;
     mutation.reset();
     form.reset();
+    setPhotos([]);
     onClose();
   }
 
@@ -118,6 +137,12 @@ export function CreateViolationModal({
           pending={mutation.isPending}
           maximumOccurredAt={maximumOccurredAt}
           category={{ kind: "select", options: activeCategories }}
+        />
+        <PhotoPicker
+          disabled={mutation.isPending}
+          files={photos}
+          onChange={setPhotos}
+          remaining={1}
         />
         {categoriesQuery.isError ? (
           <div className="form-error" role="alert">

@@ -8,6 +8,7 @@ import { CsrfGuard } from './auth/guards/csrf.guard';
 import { PasswordChangeGuard } from './auth/guards/password-change.guard';
 import { RolesGuard } from './auth/guards/roles.guard';
 import { DatabaseModule } from './database/database.module';
+import { EvidenceModule } from './evidence/evidence.module';
 import { HealthModule } from './health/health.module';
 import { HousesModule } from './houses/houses.module';
 import { PaymentsModule } from './payments/payments.module';
@@ -38,6 +39,7 @@ import { ViolationsModule } from './violations/violations.module';
     ViolationsModule,
     ViolationCategoriesModule,
     PaymentsModule,
+    EvidenceModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },

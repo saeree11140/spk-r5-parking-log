@@ -28,7 +28,13 @@ interface ViolationRecord {
   cancelledAt: Date | null;
   cancellationReason: string | null;
   fine: FineRecord | null;
+  _count?: { evidence: number };
 }
+
+/** Prisma include that counts a violation's evidence still on show. */
+export const evidenceCountInclude = {
+  _count: { select: { evidence: { where: { deletedAt: null } } } },
+} as const;
 
 interface CycleRecord {
   id: string;
@@ -71,6 +77,7 @@ export function mapViolation(violation: ViolationRecord): ViolationResponse {
     cancelledAt: violation.cancelledAt?.toISOString() ?? null,
     cancellationReason: violation.cancellationReason,
     fine: mapFine(violation.fine),
+    evidenceCount: violation._count?.evidence ?? 0,
   };
 }
 

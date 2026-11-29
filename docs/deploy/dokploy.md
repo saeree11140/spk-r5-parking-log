@@ -56,6 +56,7 @@ Dokploy ตั้งชื่อ service ใน Docker เป็นชื่อ 
    | `TRUST_PROXY_HOPS` | `1` (Traefik เป็น proxy ชั้นเดียวหน้า backend) | |
    | `JWT_ACCESS_SECRET` | `openssl rand -hex 32` | ใช่ |
    | `AUTH_TOKEN_PEPPER` | `openssl rand -hex 32` คนละค่ากับข้างบน | ใช่ |
+   | `EVIDENCE_S3_*` | ที่เก็บรูปหลักฐาน 5 ตัว ดู [evidence-storage.md](evidence-storage.md) ถ้ายังไม่ตั้ง backend ยัง start ได้ แต่ upload รูปไม่ได้ | บางตัว |
 
    ค่าต้องไม่มีเครื่องหมายคำพูดหรือ `<...>` ค้าง ถ้า `DATABASE_URL` ผิด log จะขึ้น `P1013: The provided database string is invalid` ตรวจค่าที่ container ได้รับโดยซ่อนรหัสผ่าน:
 

@@ -1,6 +1,7 @@
 import type {
   CancelViolationInput,
   CreateViolationInput,
+  EvidenceResponse,
   HouseDetail,
   HouseSummary,
   MarkFinePaidInput,
@@ -15,6 +16,12 @@ import { apiClient } from "./client";
 
 function encodePath(value: string): string {
   return encodeURIComponent(value);
+}
+
+function evidencePath(houseCode: string, violationId: string): string {
+  return `/houses/${encodePath(houseCode)}/violations/${encodePath(
+    violationId,
+  )}/evidence`;
 }
 
 export const parkingApi = {
@@ -111,6 +118,48 @@ export const parkingApi = {
       input,
     );
     return response.data;
+  },
+
+  async listEvidence(
+    houseCode: string,
+    violationId: string,
+  ): Promise<EvidenceResponse[]> {
+    const response = await apiClient.get<EvidenceResponse[]>(
+      evidencePath(houseCode, violationId),
+    );
+    return response.data;
+  },
+
+  async uploadEvidence(
+    houseCode: string,
+    violationId: string,
+    image: Blob,
+  ): Promise<EvidenceResponse> {
+    const form = new FormData();
+    form.append("file", image, "photo.jpg");
+    const response = await apiClient.post<EvidenceResponse>(
+      evidencePath(houseCode, violationId),
+      form,
+      {
+        // The client defaults to JSON, which would turn the FormData into
+        // `{"file":{}}`. Naming multipart keeps it as is; the browser then
+        // fills in the boundary itself.
+        headers: { "Content-Type": "multipart/form-data" },
+        // Phones on a weak signal need longer than the JSON default.
+        timeout: 60_000,
+      },
+    );
+    return response.data;
+  },
+
+  async deleteEvidence(
+    houseCode: string,
+    violationId: string,
+    evidenceId: string,
+  ): Promise<void> {
+    await apiClient.delete(
+      `${evidencePath(houseCode, violationId)}/${encodePath(evidenceId)}`,
+    );
   },
 
   async markFinePaid(

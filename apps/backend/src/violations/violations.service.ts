@@ -12,7 +12,11 @@ import { findOpenCycleViolation } from '../parking/find-open-cycle-violation';
 import { CURRENT_FINE_RULE_VERSION } from '../parking/parking-rules';
 import { PrismaService } from '../database/prisma.service';
 import type { Prisma } from '../generated/prisma/client';
-import { mapViolation, summarizeCycle } from '../houses/houses.types';
+import {
+  evidenceCountInclude,
+  mapViolation,
+  summarizeCycle,
+} from '../houses/houses.types';
 import type { CreateViolationDto } from './create-violation.dto';
 import type { CancelViolationDto } from './cancel-violation.dto';
 import { resequenceCycle } from './violation-resequence';
@@ -337,7 +341,7 @@ export class ViolationsService {
     const [violation, cycle] = await Promise.all([
       tx.parkingViolation.findUniqueOrThrow({
         where: { id: violationId },
-        include: { fine: true },
+        include: { fine: true, ...evidenceCountInclude },
       }),
       tx.violationCycle.findUniqueOrThrow({
         where: { id: cycleId },
