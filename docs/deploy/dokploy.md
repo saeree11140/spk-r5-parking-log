@@ -184,6 +184,8 @@ ssh root@<ip> /usr/local/sbin/spk-r5-local-backup     # ต้องได้ "w
 
 ## Deploy เวอร์ชันใหม่
 
+ก่อน merge เข้า `main` ให้ออกเวอร์ชันใหม่ตาม [releasing.md](releasing.md) (เลขเวอร์ชันและ `CHANGELOG.md`)
+
 push เข้า `main` แล้ว GitHub Actions deploy ให้เอง: job `check` และ `images` ผ่านแล้ว job `deploy` จะ
 
 1. อ่าน commit ที่ prod รันอยู่จาก `/api/health` (`"version"`) และ `/version.txt` (CI ใส่ commit SHA ลง image เป็น build arg `APP_VERSION`)

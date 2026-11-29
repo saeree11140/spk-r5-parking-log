@@ -19,6 +19,7 @@ describe('HealthController', () => {
       status: 'ok',
       service: 'spk-r5-parking-log-api',
       version: '0123456789abcdef0123456789abcdef01234567',
+      release: expect.stringMatching(/^\d+\.\d+\.\d+$/) as string,
     });
   });
 

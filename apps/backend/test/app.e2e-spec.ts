@@ -23,10 +23,15 @@ describe('Health endpoint (e2e)', () => {
   });
 
   it('GET /api/health', async () => {
-    await request(app.getHttpServer()).get('/api/health').expect(200).expect({
+    const response = await request(app.getHttpServer())
+      .get('/api/health')
+      .expect(200);
+
+    expect(response.body).toEqual({
       status: 'ok',
       service: 'spk-r5-parking-log-api',
       version: 'dev',
+      release: expect.stringMatching(/^\d+\.\d+\.\d+$/) as string,
     });
   });
 });

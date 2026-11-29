@@ -145,7 +145,10 @@ export interface HouseDetail {
 export interface HealthCheckResponse {
   status: "ok";
   service: string;
+  /** Commit SHA from CI, or "dev". The deploy job compares this. */
   version: string;
+  /** Release number from package.json, e.g. "1.1.0". Shown to people. */
+  release: string;
 }
 
 export interface CreateViolationInput {

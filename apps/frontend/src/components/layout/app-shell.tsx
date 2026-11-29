@@ -18,6 +18,8 @@ import { roleLabels } from "@/lib/role-labels";
 import { useAuthStore } from "@/stores/auth-store";
 import { useDashboardStore } from "@/stores/dashboard-store";
 
+import { AppVersion } from "./app-version";
+
 const navigation = [
   { href: "/", icon: LayoutDashboard, label: "ภาพรวม" },
   { href: "/houses", icon: House, label: "รายชื่อบ้าน" },
@@ -128,6 +130,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         >
           <span>{collapsed ? "" : "ย่อเมนู"}</span>
         </Button>
+        {collapsed ? null : <AppVersion linkToChangelog />}
       </aside>
       <header className="mobile-header">
         <Link className="mobile-brand" to="/">

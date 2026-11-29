@@ -4,6 +4,7 @@ import { KeyRound, ShieldCheck } from "lucide-react";
 import { useNavigate } from "@tanstack/react-router";
 import { useForm } from "react-hook-form";
 
+import { AppVersion } from "@/components/layout/app-version";
 import { Button } from "@/components/ui/button";
 import { ApiError } from "@/lib/api/api-error";
 import { authApi } from "@/lib/api/auth-api";
@@ -121,6 +122,7 @@ export function LoginPage() {
             </Button>
           </form>
         </div>
+        <AppVersion />
       </section>
     </main>
   );
