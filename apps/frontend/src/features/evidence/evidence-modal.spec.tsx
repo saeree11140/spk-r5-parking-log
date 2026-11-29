@@ -13,71 +13,59 @@ vi.mock("@/lib/image/shrink-image", () => ({
   shrinkImage: (file: Blob) => Promise.resolve(file),
 }));
 
-function evidence(id: string): EvidenceResponse {
-  return {
-    createdAt: "2026-07-01T03:00:00.000Z",
-    id,
-    sizeBytes: 1000,
-    uploadedBy: "นิติบุคคล",
-    url: `https://evidence.test/${id}.jpg`,
-  };
-}
+const photo: EvidenceResponse = {
+  createdAt: "2026-07-01T03:00:00.000Z",
+  id: "photo-1",
+  sizeBytes: 1000,
+  uploadedBy: "นิติบุคคล",
+  url: "https://evidence.test/photo-1.jpg",
+};
 
-const violation = makeViolation({ evidenceCount: 2, sequenceNumber: 3 });
+const violation = makeViolation({ evidenceCount: 1, sequenceNumber: 3 });
+
+function renderModal(editable = true) {
+  renderWithQueryClient(
+    <EvidenceModal
+      editable={editable}
+      houseCode="R5-001"
+      onClose={() => undefined}
+      violation={violation}
+    />,
+  );
+}
 
 afterEach(() => vi.restoreAllMocks());
 
 describe("EvidenceModal", () => {
-  it("shows the first photo and switches with the thumbnails", async () => {
-    const user = userEvent.setup();
-    vi.spyOn(parkingApi, "listEvidence").mockResolvedValue([
-      evidence("one"),
-      evidence("two"),
-    ]);
-    renderWithQueryClient(
-      <EvidenceModal
-        editable
-        houseCode="R5-001"
-        onClose={() => undefined}
-        violation={violation}
-      />,
-    );
+  it("shows the photo without a way to add another", async () => {
+    vi.spyOn(parkingApi, "listEvidence").mockResolvedValue([photo]);
+    renderModal();
 
     expect(
       await screen.findByRole("dialog", {
         name: "รูปหลักฐาน การกระทำผิดครั้งที่ 3",
       }),
     ).toBeInTheDocument();
-    expect(await screen.findByAltText("รูปหลักฐานที่ 1")).toHaveAttribute(
+    expect(await screen.findByAltText("รูปหลักฐาน")).toHaveAttribute(
       "src",
-      "https://evidence.test/one.jpg",
-    );
-
-    await user.click(screen.getByRole("button", { name: "ดูรูปที่ 2" }));
-
-    expect(screen.getByAltText("รูปหลักฐานที่ 2")).toHaveAttribute(
-      "src",
-      "https://evidence.test/two.jpg",
+      photo.url,
     );
     expect(
       screen.getByRole("link", { name: "เปิดรูปขนาดเต็ม" }),
-    ).toHaveAttribute("href", "https://evidence.test/two.jpg");
+    ).toHaveAttribute("href", photo.url);
+    expect(
+      screen.queryByRole("button", { name: "เลือกรูป" }),
+    ).not.toBeInTheDocument();
   });
 
-  it("deletes only after a second confirmation", async () => {
+  it("deletes only after a second confirmation that warns it is final", async () => {
     const user = userEvent.setup();
-    vi.spyOn(parkingApi, "listEvidence").mockResolvedValue([evidence("one")]);
+    vi.spyOn(parkingApi, "listEvidence").mockResolvedValue([photo]);
     vi.spyOn(parkingApi, "deleteEvidence").mockResolvedValue();
-    renderWithQueryClient(
-      <EvidenceModal
-        editable
-        houseCode="R5-001"
-        onClose={() => undefined}
-        violation={violation}
-      />,
-    );
+    renderModal();
 
     await user.click(await screen.findByRole("button", { name: "ลบรูปนี้" }));
+    expect(screen.getByText(/ลบแล้วกู้คืนไม่ได้/)).toBeInTheDocument();
     expect(parkingApi.deleteEvidence).not.toHaveBeenCalled();
     await user.click(screen.getByRole("button", { name: "ยืนยันลบ" }));
 
@@ -85,55 +73,38 @@ describe("EvidenceModal", () => {
       expect(parkingApi.deleteEvidence).toHaveBeenCalledWith(
         "R5-001",
         violation.id,
-        "one",
+        "photo-1",
       ),
     );
   });
 
-  it("only shows photos when the violation can no longer change", async () => {
-    vi.spyOn(parkingApi, "listEvidence").mockResolvedValue([evidence("one")]);
-    renderWithQueryClient(
-      <EvidenceModal
-        editable={false}
-        houseCode="R5-001"
-        onClose={() => undefined}
-        violation={violation}
-      />,
-    );
+  it("only shows the photo when the violation can no longer change", async () => {
+    vi.spyOn(parkingApi, "listEvidence").mockResolvedValue([photo]);
+    renderModal(false);
 
-    expect(await screen.findByAltText("รูปหลักฐานที่ 1")).toBeInTheDocument();
+    expect(await screen.findByAltText("รูปหลักฐาน")).toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "ลบรูปนี้" }),
     ).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole("button", { name: "เลือกรูป" }),
-    ).not.toBeInTheDocument();
   });
 
-  it("lists failed uploads and retries just those", async () => {
+  it("offers a picker when there is no photo, and retries a failed upload", async () => {
     const user = userEvent.setup();
     vi.spyOn(parkingApi, "listEvidence").mockResolvedValue([]);
     const uploadEvidence = vi
       .spyOn(parkingApi, "uploadEvidence")
       .mockRejectedValueOnce(new Error("การเชื่อมต่อใช้เวลานานเกินไป"))
-      .mockResolvedValueOnce(evidence("one"));
-    renderWithQueryClient(
-      <EvidenceModal
-        editable
-        houseCode="R5-001"
-        onClose={() => undefined}
-        violation={violation}
-      />,
-    );
+      .mockResolvedValueOnce(photo);
+    renderModal();
 
     await user.upload(
       await screen.findByLabelText("รูปหลักฐาน (ไม่บังคับ)"),
       new File(["a"], "a.jpg", { type: "image/jpeg" }),
     );
-    await user.click(screen.getByRole("button", { name: "อัปโหลด 1 รูป" }));
+    await user.click(screen.getByRole("button", { name: "อัปโหลดรูป" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "a.jpg: การเชื่อมต่อใช้เวลานานเกินไป",
+      "อัปโหลดรูปไม่สำเร็จ: การเชื่อมต่อใช้เวลานานเกินไป",
     );
     await user.click(screen.getByRole("button", { name: "ลองใหม่" }));
 

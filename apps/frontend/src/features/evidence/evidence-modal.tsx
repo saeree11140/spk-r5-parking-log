@@ -12,7 +12,6 @@ import { PhotoPicker } from "./photo-picker";
 import {
   evidenceKeys,
   invalidateEvidenceQueries,
-  MAX_EVIDENCE_PER_VIOLATION,
   uploadEvidenceFiles,
   type FailedUpload,
 } from "./upload-evidence";
@@ -25,6 +24,11 @@ interface EvidenceModalProps {
   violation: ViolationResponse;
 }
 
+/**
+ * A violation has at most one photo. With a photo: view it and, if
+ * editable, delete it. Without one: pick one (e.g. it failed while saving,
+ * or the old one was deleted to be replaced).
+ */
 export function EvidenceModal({
   editable,
   houseCode,
@@ -32,11 +36,9 @@ export function EvidenceModal({
   violation,
 }: EvidenceModalProps) {
   const queryClient = useQueryClient();
-  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [pendingFiles, setPendingFiles] = useState<File[]>([]);
   const [failed, setFailed] = useState<FailedUpload[]>([]);
-  const [progress, setProgress] = useState<string | null>(null);
 
   const evidenceQuery = useQuery({
     queryFn: () => parkingApi.listEvidence(houseCode, violation.id),
@@ -45,17 +47,11 @@ export function EvidenceModal({
     staleTime: 4 * 60_000,
     refetchInterval: 4 * 60_000,
   });
-  const items = evidenceQuery.data ?? [];
-  const selected =
-    items.find(({ id }) => id === selectedId) ?? items[0] ?? null;
+  const photo = evidenceQuery.data?.[0] ?? null;
 
   const upload = useMutation({
     mutationFn: (files: File[]) =>
-      uploadEvidenceFiles(houseCode, violation.id, files, (done, total) =>
-        setProgress(
-          done < total ? `กำลังอัปโหลดรูป ${done + 1}/${total}` : null,
-        ),
-      ),
+      uploadEvidenceFiles(houseCode, violation.id, files),
     onSuccess: async (failures) => {
       setPendingFiles([]);
       setFailed(failures);
@@ -68,13 +64,11 @@ export function EvidenceModal({
       parkingApi.deleteEvidence(houseCode, violation.id, evidenceId),
     onSuccess: async () => {
       setConfirmingDelete(false);
-      setSelectedId(null);
       await invalidateEvidenceQueries(queryClient, houseCode, violation.id);
     },
   });
 
   const busy = upload.isPending || remove.isPending;
-  const remaining = MAX_EVIDENCE_PER_VIOLATION - items.length;
   const label = violation.sequenceNumber
     ? `ครั้งที่ ${violation.sequenceNumber}`
     : "ที่ยกเลิกแล้ว";
@@ -105,83 +99,62 @@ export function EvidenceModal({
               ลองใหม่
             </Button>
           </div>
-        ) : items.length === 0 ? (
-          <p className="evidence-empty">ยังไม่มีรูปหลักฐาน</p>
+        ) : photo ? (
+          <figure className="evidence-viewer">
+            <img alt="รูปหลักฐาน" src={photo.url} />
+            <figcaption>
+              <span>
+                {formatThaiDateTime(photo.createdAt)}
+                {photo.uploadedBy ? ` · ${photo.uploadedBy}` : ""}
+              </span>
+              <span className="row-actions">
+                <a
+                  className="button button--ghost"
+                  href={photo.url}
+                  rel="noopener noreferrer"
+                  target="_blank"
+                >
+                  <ExternalLink aria-hidden="true" size={16} />
+                  เปิดรูปขนาดเต็ม
+                </a>
+                {editable && !confirmingDelete ? (
+                  <Button
+                    disabled={busy}
+                    icon={Trash2}
+                    onClick={() => setConfirmingDelete(true)}
+                    variant="ghost"
+                  >
+                    ลบรูปนี้
+                  </Button>
+                ) : null}
+              </span>
+            </figcaption>
+            {editable && confirmingDelete ? (
+              <div className="evidence-confirm" role="group">
+                <span>
+                  ลบแล้วกู้คืนไม่ได้ ถ้าจะเปลี่ยนรูป ให้เลือกรูปใหม่หลังลบ
+                </span>
+                <span className="row-actions">
+                  <Button
+                    disabled={busy}
+                    onClick={() => remove.mutate(photo.id)}
+                    variant="danger"
+                  >
+                    {remove.isPending ? "กำลังลบ..." : "ยืนยันลบ"}
+                  </Button>
+                  <Button
+                    disabled={busy}
+                    onClick={() => setConfirmingDelete(false)}
+                    variant="ghost"
+                  >
+                    ไม่ลบ
+                  </Button>
+                </span>
+              </div>
+            ) : null}
+          </figure>
         ) : (
-          <>
-            {selected ? (
-              <figure className="evidence-viewer">
-                <img
-                  alt={`รูปหลักฐานที่ ${items.indexOf(selected) + 1}`}
-                  src={selected.url}
-                />
-                <figcaption>
-                  <span>
-                    {formatThaiDateTime(selected.createdAt)}
-                    {selected.uploadedBy ? ` · ${selected.uploadedBy}` : ""}
-                  </span>
-                  <span className="row-actions">
-                    <a
-                      className="button button--ghost"
-                      href={selected.url}
-                      rel="noopener noreferrer"
-                      target="_blank"
-                    >
-                      <ExternalLink aria-hidden="true" size={16} />
-                      เปิดรูปขนาดเต็ม
-                    </a>
-                    {editable && !confirmingDelete ? (
-                      <Button
-                        disabled={busy}
-                        icon={Trash2}
-                        onClick={() => setConfirmingDelete(true)}
-                        variant="ghost"
-                      >
-                        ลบรูปนี้
-                      </Button>
-                    ) : null}
-                    {editable && confirmingDelete ? (
-                      <>
-                        <Button
-                          disabled={busy}
-                          onClick={() => remove.mutate(selected.id)}
-                          variant="danger"
-                        >
-                          {remove.isPending ? "กำลังลบ..." : "ยืนยันลบ"}
-                        </Button>
-                        <Button
-                          disabled={busy}
-                          onClick={() => setConfirmingDelete(false)}
-                          variant="ghost"
-                        >
-                          ไม่ลบ
-                        </Button>
-                      </>
-                    ) : null}
-                  </span>
-                </figcaption>
-              </figure>
-            ) : null}
-            {items.length > 1 ? (
-              <ul aria-label="รูปทั้งหมด" className="evidence-thumbnails">
-                {items.map((item, index) => (
-                  <li key={item.id}>
-                    <button
-                      aria-label={`ดูรูปที่ ${index + 1}`}
-                      aria-pressed={item.id === selected?.id}
-                      onClick={() => {
-                        setSelectedId(item.id);
-                        setConfirmingDelete(false);
-                      }}
-                      type="button"
-                    >
-                      <img alt="" src={item.url} />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-          </>
+          <p className="evidence-empty">ยังไม่มีรูปหลักฐาน</p>
         )}
 
         {remove.isError ? (
@@ -190,13 +163,13 @@ export function EvidenceModal({
           </p>
         ) : null}
 
-        {editable && evidenceQuery.isSuccess ? (
+        {editable && evidenceQuery.isSuccess && !photo ? (
           <div className="evidence-add">
             <PhotoPicker
               disabled={busy}
               files={pendingFiles}
               onChange={setPendingFiles}
-              remaining={remaining}
+              remaining={1}
             />
             {pendingFiles.length > 0 ? (
               <Button
@@ -204,7 +177,7 @@ export function EvidenceModal({
                 onClick={() => upload.mutate(pendingFiles)}
                 variant="primary"
               >
-                {progress ?? `อัปโหลด ${pendingFiles.length} รูป`}
+                {upload.isPending ? "กำลังอัปโหลด..." : "อัปโหลดรูป"}
               </Button>
             ) : null}
           </div>
@@ -212,16 +185,9 @@ export function EvidenceModal({
 
         {failed.length > 0 ? (
           <div className="form-error" role="alert">
-            <p>อัปโหลดไม่สำเร็จ {failed.length} รูป</p>
-            <ul>
-              {failed.map(({ file, message }) => (
-                <li key={`${file.name}-${file.lastModified}`}>
-                  {file.name}: {message}
-                </li>
-              ))}
-            </ul>
+            <p>อัปโหลดรูปไม่สำเร็จ: {failed[0]!.message}</p>
             <Button
-              disabled={busy || failed.length > remaining}
+              disabled={busy || Boolean(photo)}
               onClick={() => upload.mutate(failed.map(({ file }) => file))}
               variant="ghost"
             >

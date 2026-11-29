@@ -22,7 +22,8 @@ const messagesByCode: Record<string, string> = {
   CYCLE_CLOSED: "รอบนี้ปิดแล้ว",
   EVIDENCE_FILE_REQUIRED: "กรุณาเลือกรูป",
   EVIDENCE_INVALID_IMAGE: "ไฟล์นี้ไม่ใช่รูปที่รองรับ (JPEG, PNG หรือ WebP)",
-  EVIDENCE_LIMIT_REACHED: "แนบรูปได้ไม่เกิน 5 รูปต่อการกระทำผิดหนึ่งครั้ง",
+  EVIDENCE_LIMIT_REACHED:
+    "การกระทำผิดนี้มีรูปแล้ว ถ้าจะเปลี่ยนรูป ให้ลบรูปเดิมก่อน",
   EVIDENCE_NOT_FOUND: "ไม่พบรูปนี้",
   EVIDENCE_STORAGE_UNAVAILABLE:
     "ระบบเก็บรูปยังไม่พร้อมใช้งาน กรุณาติดต่อผู้ดูแลระบบ",

@@ -58,8 +58,8 @@ export function CreateViolationModal({
   });
   const mutation = useMutation({
     // The violation is saved first and the photo follows; a photo that
-    // fails does not undo the violation. More photos (up to the limit) are
-    // added from the evidence dialog.
+    // fails does not undo the violation and can be attached again from the
+    // evidence dialog.
     mutationFn: async (input: CreateViolationInput) => {
       const { violation } = await parkingApi.createViolation(houseCode, input);
       const failed = await uploadEvidenceFiles(houseCode, violation.id, photos);

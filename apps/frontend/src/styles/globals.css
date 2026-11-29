@@ -1537,8 +1537,7 @@ tbody tr:hover {
   color: var(--muted);
 }
 
-.photo-picker-list,
-.evidence-thumbnails {
+.photo-picker-list {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -1551,8 +1550,7 @@ tbody tr:hover {
   position: relative;
 }
 
-.photo-picker-list img,
-.evidence-thumbnails img {
+.photo-picker-list img {
   display: block;
   width: 72px;
   height: 72px;
@@ -1570,18 +1568,6 @@ tbody tr:hover {
   min-height: 0;
   padding: 0;
   background: rgb(255 255 255 / 90%);
-}
-
-.evidence-thumbnails button {
-  padding: 0;
-  background: none;
-  border: 2px solid transparent;
-  border-radius: 10px;
-  cursor: pointer;
-}
-
-.evidence-thumbnails button[aria-pressed="true"] {
-  border-color: var(--road-blue);
 }
 
 .evidence-gallery {
@@ -1611,6 +1597,20 @@ tbody tr:hover {
   justify-content: space-between;
   color: var(--muted);
   font-size: 13px;
+}
+
+.evidence-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  color: var(--danger);
+  font-size: 13px;
+  background: var(--tint-red);
+  border: 1px solid var(--tint-red-border);
+  border-radius: 10px;
 }
 
 .evidence-empty {

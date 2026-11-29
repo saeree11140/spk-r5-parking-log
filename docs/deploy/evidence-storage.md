@@ -1,6 +1,6 @@
 # ที่เก็บรูปหลักฐาน (Backblaze B2)
 
-backend เก็บรูปหลักฐานใน bucket แบบ private บน B2 ผ่าน S3 API และเก็บแค่ object key ในตาราง `evidence` browser ดูรูปผ่านลิงก์ชั่วคราวอายุ 5 นาทีที่ backend ออกให้ เวลาลบรูป ระบบใช้ soft delete คือซ่อนรูปจากหน้าจอแต่ไฟล์ใน B2 ยังอยู่ key ของ backend จึงไม่ต้องมีสิทธิ์ลบไฟล์
+backend เก็บรูปหลักฐานใน bucket แบบ private บน B2 ผ่าน S3 API และเก็บแค่ object key ในตาราง `evidence` browser ดูรูปผ่านลิงก์ชั่วคราวอายุ 5 นาทีที่ backend ออกให้ เวลาลบรูป backend ลบไฟล์ใน B2 ด้วย ส่วนแถวในฐานข้อมูลเก็บไว้เป็นประวัติ key ของ backend จึงต้องมีสิทธิ์ลบไฟล์
 
 ถ้ายังไม่ได้ตั้ง `EVIDENCE_S3_BUCKET` backend ยัง start และใช้งานส่วนอื่นได้ตามปกติ แต่การ upload และการดูรูปจะตอบ 503 พร้อมข้อความว่า "ระบบเก็บรูปยังไม่พร้อมใช้งาน" และ log ตอน start จะมีบรรทัด `EVIDENCE_S3_BUCKET is not set`
 
@@ -9,18 +9,18 @@ backend เก็บรูปหลักฐานใน bucket แบบ privat
 ใช้บัญชี B2 เดียวกับ backup ฐานข้อมูล แต่ต้องสร้าง **bucket แยก**
 
 1. Buckets > Create a Bucket: ชื่อเช่น `spk-r5-evidence-<คำสุ่ม>` (ชื่อ bucket ซ้ำกับของบัญชีอื่นทั่วโลกไม่ได้), Files in Bucket: **Private**, Default Encryption: Enable, Object Lock: Disable
-2. Lifecycle Settings ปล่อยเป็น "Keep all versions" เพราะตกลงกันว่าจะเก็บรูปตลอดไป
+2. Lifecycle Settings เลือก **"Keep only the last version of the file"** เพราะ B2 ไม่ได้ลบไฟล์ทันทีเมื่อสั่งลบผ่าน S3 API แต่จะซ่อนไฟล์ไว้ก่อน กฎนี้ทำให้ไฟล์ที่ถูกซ่อนถูกลบจริงภายในประมาณ 1 วัน ถ้าปล่อยเป็น "Keep all versions" ไฟล์ที่ลบแล้วจะยังเก็บอยู่และยังคิดพื้นที่
 3. ไม่ต้องตั้ง CORS เพราะ browser โหลดรูปผ่านแท็ก `<img>` ไม่ได้เรียกด้วย `fetch`
 4. จดค่า Endpoint ของ bucket เช่น `s3.us-east-005.backblazeb2.com` ส่วนที่อยู่ระหว่าง `s3.` กับ `.backblazeb2.com` คือ region
 
-## 2. สร้าง key ที่ลบไฟล์ไม่ได้
+## 2. สร้าง key
 
-สร้างด้วย `b2` CLI เหมือน key ของ backup **ห้ามสร้างจากหน้าเว็บ** เพราะ key แบบ Read and Write ของหน้าเว็บได้สิทธิ์ `deleteFiles` ติดมาเสมอ
+สร้างด้วย `b2` CLI ให้ได้เฉพาะสิทธิ์ที่ต้องใช้ (อ่าน เขียน ลบไฟล์ ใน bucket นี้ bucket เดียว) key แบบ Read and Write ของหน้าเว็บมีสิทธิ์อื่นเกินมา เช่น `writeBucketLifecycleRules`
 
 ```bash
 brew install b2-tools
 b2 account authorize                 # keyID และ applicationKey ของ Master ผลมี key ห้ามแปะที่ไหน
-b2 key create --bucket <bucket> spk-r5-evidence-nodelete listBuckets,readFiles,writeFiles
+b2 key create --bucket <bucket> spk-r5-evidence listBuckets,readFiles,writeFiles,deleteFiles
 b2 account clear
 ```
 

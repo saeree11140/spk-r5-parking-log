@@ -9,6 +9,11 @@ export class MemoryEvidenceStorage implements EvidenceStorage {
     return Promise.resolve();
   }
 
+  remove(key: string): Promise<void> {
+    this.objects.delete(key);
+    return Promise.resolve();
+  }
+
   signedUrl(key: string): Promise<string> {
     return Promise.resolve(`https://evidence.test/${key}?signed=1`);
   }

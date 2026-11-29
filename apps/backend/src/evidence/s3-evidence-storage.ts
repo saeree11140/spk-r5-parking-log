@@ -1,4 +1,5 @@
 import {
+  DeleteObjectCommand,
   GetObjectCommand,
   PutObjectCommand,
   S3Client,
@@ -87,6 +88,14 @@ export class S3EvidenceStorage implements EvidenceStorage {
         ContentType: contentType,
         CacheControl: 'private, max-age=300',
       }),
+    );
+  }
+
+  // On B2 this hides the file; the bucket's "keep only the last version"
+  // lifecycle rule then removes it for good within a day.
+  async remove(key: string): Promise<void> {
+    await this.client.send(
+      new DeleteObjectCommand({ Bucket: this.config.bucket, Key: key }),
     );
   }
 
