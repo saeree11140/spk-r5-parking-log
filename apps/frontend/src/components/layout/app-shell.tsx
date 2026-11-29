@@ -20,15 +20,24 @@ import { useDashboardStore } from "@/stores/dashboard-store";
 
 import { AppVersion } from "./app-version";
 
+// `short` labels the mobile bottom bar; it stays inside `label` so the
+// visible text is part of the accessible name.
 const navigation = [
-  { href: "/", icon: LayoutDashboard, label: "ภาพรวม" },
-  { href: "/houses", icon: House, label: "รายชื่อบ้าน" },
+  { href: "/", icon: LayoutDashboard, label: "ภาพรวม", short: "ภาพรวม" },
+  { href: "/houses", icon: House, label: "รายชื่อบ้าน", short: "บ้าน" },
   {
     href: "/violation-categories",
     icon: Tags,
     label: "หมวดการกระทำผิด",
+    short: "หมวด",
   },
 ];
+const usersNavigation = {
+  href: "/users",
+  icon: Users,
+  label: "ผู้ใช้งาน",
+  short: "ผู้ใช้",
+};
 
 function isActiveRoute(pathname: string, href: string): boolean {
   return href === "/"
@@ -44,6 +53,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const toggleSidebar = useDashboardStore((state) => state.toggleSidebar);
   const user = useAuthStore((state) => state.user);
   const setUnauthenticated = useAuthStore((state) => state.setUnauthenticated);
+  const items =
+    user?.role === "ADMIN" ? [...navigation, usersNavigation] : navigation;
   const logout = useMutation({
     mutationFn: authApi.logout,
     onSuccess: () => {
@@ -68,11 +79,11 @@ export function AppShell({ children }: { children: ReactNode }) {
           </span>
         </div>
         <nav aria-label="เมนูหลัก" className="sidebar-nav">
-          {navigation.map(({ href, icon: Icon, label }) => {
+          {items.map(({ href, icon: Icon, label }) => {
             const active = isActiveRoute(pathname, href);
             return (
               <Link
-                key={label}
+                key={href}
                 aria-current={active ? "page" : undefined}
                 className={active ? "nav-link nav-link--active" : "nav-link"}
                 to={href}
@@ -82,20 +93,6 @@ export function AppShell({ children }: { children: ReactNode }) {
               </Link>
             );
           })}
-          {user?.role === "ADMIN" ? (
-            <Link
-              aria-current={pathname.startsWith("/users") ? "page" : undefined}
-              className={
-                pathname.startsWith("/users")
-                  ? "nav-link nav-link--active"
-                  : "nav-link"
-              }
-              to="/users"
-            >
-              <Users aria-hidden="true" size={20} />
-              <span>ผู้ใช้งาน</span>
-            </Link>
-          ) : null}
         </nav>
         <div className="sidebar-user">
           <span className="user-avatar" aria-hidden="true">
@@ -139,18 +136,36 @@ export function AppShell({ children }: { children: ReactNode }) {
           </span>
           <strong>SPK R5 Parking Log</strong>
         </Link>
-        <nav aria-label="เมนูมือถือ">
-          <Link to="/violation-categories">หมวดการกระทำผิด</Link>
-          {user?.role === "ADMIN" ? <Link to="/users">ผู้ใช้งาน</Link> : null}
-          <Button
-            aria-label="ออกจากระบบ"
-            disabled={logout.isPending}
-            icon={LogOut}
-            onClick={() => logout.mutate()}
-            variant="ghost"
-          />
-        </nav>
+        <Button
+          aria-label="ออกจากระบบ"
+          className="mobile-logout"
+          disabled={logout.isPending}
+          icon={LogOut}
+          onClick={() => logout.mutate()}
+          variant="ghost"
+        />
       </header>
+      <nav aria-label="เมนูมือถือ" className="bottom-nav">
+        {items.map(({ href, icon: Icon, label, short }) => {
+          const active = isActiveRoute(pathname, href);
+          return (
+            <Link
+              key={href}
+              aria-current={active ? "page" : undefined}
+              aria-label={label}
+              className={
+                active
+                  ? "bottom-nav-link bottom-nav-link--active"
+                  : "bottom-nav-link"
+              }
+              to={href}
+            >
+              <Icon aria-hidden="true" size={22} />
+              <span>{short}</span>
+            </Link>
+          );
+        })}
+      </nav>
       <main className="app-content">{children}</main>
     </div>
   );

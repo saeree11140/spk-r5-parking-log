@@ -539,8 +539,9 @@ a {
 
 .search-field {
   display: flex;
-  min-height: 44px;
-  flex: 1;
+  min-width: 0;
+  min-height: 50px;
+  flex: 2 1 16rem;
   align-items: center;
   gap: 10px;
   padding: 0 13px;
@@ -565,7 +566,8 @@ a {
 
 .select-field {
   display: grid;
-  min-width: 260px;
+  /* Shrinks with its container; a long option must not widen the page. */
+  min-width: 0;
   gap: 5px;
   color: var(--muted);
   font-size: 18px;
@@ -573,13 +575,40 @@ a {
   line-height: 26px;
 }
 
-.select-field select {
-  min-height: 44px;
-  padding: 0 36px 0 12px;
+.filter-bar .select-field {
+  flex: 1 1 12rem;
+}
+
+/* One look for every dropdown: our own chevron, placed like the date
+   picker's (14px from the edge), and the same 50px height as text inputs. */
+.select-field select,
+.form-field select {
+  width: 100%;
+  min-width: 0;
+  min-height: 50px;
+  padding: 10px 44px 10px 12px;
   color: var(--ink);
+  text-overflow: ellipsis;
   border: 1px solid var(--border);
   border-radius: 9px;
-  background: var(--surface);
+  background: var(--surface)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2369738f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+    no-repeat right 14px center / 16px 16px;
+  appearance: none;
+  cursor: pointer;
+}
+
+.select-field select:focus,
+.form-field select:focus {
+  border-color: var(--road-blue);
+  outline: 0;
+  box-shadow: 0 0 0 3px rgb(31 111 224 / 12%);
+}
+
+.select-field select:disabled,
+.form-field select:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
 }
 
 .table-card,
@@ -642,6 +671,16 @@ tbody tr:hover {
   border-radius: 7px;
   font-weight: 700;
   letter-spacing: 0.02em;
+}
+
+a.house-code {
+  min-height: 44px;
+  align-items: center;
+  text-decoration: none;
+}
+
+a.house-code:hover {
+  background: var(--tint-blue);
 }
 
 .detail-link {
@@ -1415,16 +1454,6 @@ tbody tr:hover {
     font-size: 20px;
   }
 
-  .mobile-header nav a {
-    color: #fff;
-  }
-
-  .mobile-header nav {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
   .mobile-header .button {
     color: #fff;
   }
@@ -1444,6 +1473,13 @@ tbody tr:hover {
   .filter-bar {
     align-items: stretch;
     flex-direction: column;
+  }
+
+  /* The row sizes (flex-basis) are widths; stacked, they would become
+     heights. */
+  .filter-bar .search-field,
+  .filter-bar .select-field {
+    flex: none;
   }
 
   .house-header {
@@ -1696,4 +1732,205 @@ tbody tr:hover {
   gap: 4px;
   padding-left: 20px;
   margin: 0;
+}
+
+/* Mobile bottom navigation */
+.bottom-nav {
+  display: none;
+}
+
+@media (max-width: 800px) {
+  .bottom-nav {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 20;
+    display: flex;
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    box-shadow: 0 -4px 16px rgb(25 34 63 / 6%);
+  }
+
+  .bottom-nav-link {
+    display: flex;
+    min-height: 52px;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 18px;
+    text-decoration: none;
+    border-radius: 10px;
+    touch-action: manipulation;
+  }
+
+  .bottom-nav-link--active {
+    color: var(--road-blue);
+    background: var(--tint-blue);
+  }
+
+  .mobile-logout {
+    width: 44px;
+    min-height: 44px;
+    padding: 0;
+  }
+
+  /* Keep the last content clear of the bar. */
+  .app-content {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+}
+
+/* Cycle history: a table where it fits, one card per violation where the
+   card itself is narrow (phones, or a squeezed desktop layout). */
+.cycle-card {
+  container-type: inline-size;
+}
+
+.cycle-table .cell-note {
+  min-width: 12rem;
+  white-space: normal;
+}
+
+.cycle-table .row-actions {
+  flex-wrap: nowrap;
+}
+
+@container (max-width: 1100px) {
+  .cycle-table thead {
+    display: none;
+  }
+
+  .cycle-table,
+  .cycle-table tbody,
+  .cycle-table td {
+    display: block;
+    white-space: normal;
+  }
+
+  .cycle-table tr {
+    display: grid;
+    grid-template-areas:
+      "seq status fine"
+      "date date date"
+      "note note note"
+      "payment payment payment"
+      "evidence actions actions";
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 8px 12px;
+    padding: 16px;
+    border-bottom: 1px solid #e8edf4;
+  }
+
+  .cycle-table tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .cycle-table td {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .cycle-table td[data-empty] {
+    display: none;
+  }
+
+  .cycle-table .cell-seq {
+    grid-area: seq;
+    font-weight: 700;
+  }
+
+  .cycle-table .cell-seq::before {
+    content: "ครั้งที่ ";
+  }
+
+  .cycle-table .cell-status {
+    grid-area: status;
+  }
+
+  .cycle-table .cell-fine {
+    grid-area: fine;
+    font-weight: 700;
+    text-align: right;
+  }
+
+  .cycle-table .cell-date {
+    grid-area: date;
+    color: var(--muted);
+  }
+
+  .cycle-table .cell-note {
+    grid-area: note;
+    min-width: 0;
+  }
+
+  .cycle-table .cell-payment {
+    grid-area: payment;
+    color: var(--muted);
+  }
+
+  .cycle-table .cell-payment::before {
+    content: attr(data-label) " ";
+  }
+
+  .cycle-table .cell-payment .payment-detail {
+    display: inline;
+  }
+
+  .cycle-table .cell-payment .payment-detail small {
+    display: inline;
+    margin-left: 6px;
+  }
+
+  .cycle-table .cell-evidence {
+    grid-area: evidence;
+  }
+
+  .cycle-table .cell-actions {
+    grid-area: actions;
+  }
+
+  .cycle-table .row-actions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 4px;
+  }
+
+  .cycle-table .row-actions .button,
+  .cycle-table .cell-evidence .button {
+    min-height: 44px;
+    padding: 8px 12px;
+    font-size: 15px;
+  }
+
+  /* Totals: three equal columns, label above amount, so nothing wraps
+     mid-word or runs past the card. */
+  .cycle-totals {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    padding: 14px 16px;
+  }
+
+  .cycle-totals div {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+
+  .cycle-totals dt {
+    font-size: 15px;
+    line-height: 22px;
+    white-space: nowrap;
+  }
+
+  .cycle-totals dd {
+    font-size: 18px;
+  }
 }
