@@ -21,3 +21,8 @@ Object.defineProperty(window, "matchMedia", {
   })),
   writable: true,
 });
+
+// jsdom has no object URLs; photo previews only need a unique string.
+let objectUrlSequence = 0;
+URL.createObjectURL ??= () => `blob:test/${(objectUrlSequence += 1)}`;
+URL.revokeObjectURL ??= () => undefined;

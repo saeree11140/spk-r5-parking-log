@@ -10,7 +10,11 @@ import { DomainError } from '../common/domain-error';
 import { runSerializable } from '../common/serializable-transaction';
 import { findOpenCycleViolation } from '../parking/find-open-cycle-violation';
 import { PrismaService } from '../database/prisma.service';
-import { mapFine, mapViolation } from '../houses/houses.types';
+import {
+  evidenceCountInclude,
+  mapFine,
+  mapViolation,
+} from '../houses/houses.types';
 import type { MarkFinePaidDto } from './mark-fine-paid.dto';
 
 export interface MarkFinePaidResponse {
@@ -65,6 +69,7 @@ export class PaymentsService {
       const paidViolation = await tx.parkingViolation.update({
         where: { id: violation.id },
         data: { status: 'PAID' },
+        include: evidenceCountInclude,
       });
       await writeAudit(
         tx,

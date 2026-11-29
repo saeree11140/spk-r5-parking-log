@@ -52,6 +52,7 @@ export function makeViolation(
   return {
     cancellationReason: null,
     cancelledAt: null,
+    evidenceCount: 0,
     fine: null,
     id: "400815ca-caf9-4106-86f2-99895fa014fe",
     note: "ทดสอบ",

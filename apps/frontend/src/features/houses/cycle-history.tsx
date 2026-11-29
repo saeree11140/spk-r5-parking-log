@@ -3,6 +3,8 @@ import type {
   ViolationResponse,
 } from "@spk-r5-parking-log/shared-types";
 
+import { Camera } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
 import { StatusBadge, type StatusTone } from "@/components/ui/status-badge";
 import { formatBaht } from "@/features/dashboard/dashboard-summary";
@@ -16,6 +18,7 @@ interface CycleHistoryProps {
     cycle: CycleResponse,
   ) => void;
   onMarkPaid?: (violation: ViolationResponse) => void;
+  onOpenEvidence?: (violation: ViolationResponse, cycle: CycleResponse) => void;
 }
 
 const violationLabels: Record<ViolationResponse["status"], string> = {
@@ -54,6 +57,7 @@ export function CycleHistory({
   onCancelViolation,
   onEditViolation,
   onMarkPaid,
+  onOpenEvidence,
 }: CycleHistoryProps) {
   const sortedCycles = [...cycles].sort(
     (left, right) =>
@@ -115,6 +119,7 @@ export function CycleHistory({
                     <th scope="col">สถานะ</th>
                     <th scope="col">ค่าปรับ</th>
                     <th scope="col">การชำระ</th>
+                    <th scope="col">หลักฐาน</th>
                     <th scope="col">จัดการ</th>
                   </tr>
                 </thead>
@@ -129,6 +134,9 @@ export function CycleHistory({
                     const canMarkPaid =
                       cycle.status === "OPEN" &&
                       violation.fine?.status === "PENDING";
+                    const evidenceEditable =
+                      cycle.status === "OPEN" &&
+                      violation.status !== "CANCELLED";
 
                     return (
                       <tr data-violation-id={violation.id} key={violation.id}>
@@ -160,6 +168,24 @@ export function CycleHistory({
                                 {violation.fine.reference ?? "ไม่มีเลขอ้างอิง"}
                               </small>
                             </span>
+                          ) : (
+                            "—"
+                          )}
+                        </td>
+                        <td>
+                          {violation.evidenceCount > 0 || evidenceEditable ? (
+                            <Button
+                              aria-label={`รูปหลักฐาน${
+                                violation.sequenceNumber
+                                  ? `ครั้งที่ ${violation.sequenceNumber}`
+                                  : "ที่ยกเลิกแล้ว"
+                              } (${violation.evidenceCount} รูป)`}
+                              icon={Camera}
+                              onClick={() => onOpenEvidence?.(violation, cycle)}
+                              variant="ghost"
+                            >
+                              {violation.evidenceCount}
+                            </Button>
                           ) : (
                             "—"
                           )}

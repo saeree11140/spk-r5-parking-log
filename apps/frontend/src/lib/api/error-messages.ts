@@ -20,6 +20,12 @@ const messagesByCode: Record<string, string> = {
   CONCURRENT_MODIFICATION: "ข้อมูลมีการเปลี่ยนแปลง กรุณาลองใหม่",
   CSRF_INVALID: "การยืนยันตัวตนไม่สำเร็จ กรุณารีเฟรชหน้าแล้วลองใหม่",
   CYCLE_CLOSED: "รอบนี้ปิดแล้ว",
+  EVIDENCE_FILE_REQUIRED: "กรุณาเลือกรูป",
+  EVIDENCE_INVALID_IMAGE: "ไฟล์นี้ไม่ใช่รูปที่รองรับ (JPEG, PNG หรือ WebP)",
+  EVIDENCE_LIMIT_REACHED: "แนบรูปได้ไม่เกิน 5 รูปต่อการกระทำผิดหนึ่งครั้ง",
+  EVIDENCE_NOT_FOUND: "ไม่พบรูปนี้",
+  EVIDENCE_STORAGE_UNAVAILABLE:
+    "ระบบเก็บรูปยังไม่พร้อมใช้งาน กรุณาติดต่อผู้ดูแลระบบ",
   FINE_ALREADY_PAID: "ค่าปรับนี้ชำระแล้ว",
   FINE_NOT_FOUND: "ไม่พบค่าปรับ",
   FINE_NOT_PENDING: "ค่าปรับนี้ไม่อยู่ในสถานะรอชำระ",
@@ -46,6 +52,7 @@ const messagesByCode: Record<string, string> = {
 const messagesByStatus: Record<number, string> = {
   403: "คุณไม่มีสิทธิ์ทำรายการนี้",
   404: "ไม่พบข้อมูลที่ต้องการ",
+  413: "ไฟล์รูปใหญ่เกินไป",
   429: "ส่งคำขอบ่อยเกินไป กรุณารอสักครู่แล้วลองใหม่",
 };
 

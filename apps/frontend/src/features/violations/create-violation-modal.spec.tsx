@@ -5,9 +5,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/api/api-error";
 import { parkingApi } from "@/lib/api/parking-api";
 import { queryKeys } from "@/lib/query/keys";
+import { makeViolation } from "@/test/fixtures";
 import { createTestQueryClient, renderWithQueryClient } from "@/test/render";
 
 import { CreateViolationModal } from "./create-violation-modal";
+
+// jsdom cannot decode or draw images; photos pass through unchanged.
+vi.mock("@/lib/image/shrink-image", () => ({
+  shrinkImage: (file: Blob) => Promise.resolve(file),
+}));
 
 process.env.TZ = "Asia/Bangkok";
 
@@ -31,7 +37,9 @@ afterEach(() => {
 describe("CreateViolationModal", () => {
   it("requires a category and offers only active categories", async () => {
     const user = userEvent.setup();
-    vi.spyOn(parkingApi, "createViolation").mockResolvedValue({} as never);
+    vi.spyOn(parkingApi, "createViolation").mockResolvedValue({
+      violation: makeViolation(),
+    } as never);
     renderWithQueryClient(
       <CreateViolationModal
         houseCode="R5-001"
@@ -147,7 +155,9 @@ describe("CreateViolationModal", () => {
     const queryClient = createTestQueryClient();
     queryClient.setQueryData(queryKeys.houses, []);
     queryClient.setQueryData(queryKeys.house("R5-001"), {});
-    vi.spyOn(parkingApi, "createViolation").mockResolvedValue({} as never);
+    vi.spyOn(parkingApi, "createViolation").mockResolvedValue({
+      violation: makeViolation(),
+    } as never);
     const onClose = vi.fn();
     const onSuccess = vi.fn();
     renderWithQueryClient(
@@ -218,5 +228,74 @@ describe("CreateViolationModal", () => {
     expect(await screen.findByText("บ้านนี้ปิดใช้งาน")).toBeInTheDocument();
     expect(screen.getByRole("dialog")).toBeInTheDocument();
     expect(onClose).not.toHaveBeenCalled();
+  });
+});
+
+describe("CreateViolationModal photo", () => {
+  async function fillAndPick(files: File[]) {
+    const user = userEvent.setup();
+    await user.selectOptions(
+      await screen.findByLabelText("หมวด"),
+      await screen.findByRole("option", { name: "จอดรถผิดระเบียบ" }),
+    );
+    await user.upload(screen.getByLabelText("รูปหลักฐาน (ไม่บังคับ)"), files);
+    return user;
+  }
+
+  function renderModal(onSuccess = vi.fn()) {
+    vi.spyOn(parkingApi, "createViolation").mockResolvedValue({
+      violation: makeViolation({ id: "violation-new" }),
+    } as never);
+    renderWithQueryClient(
+      <CreateViolationModal
+        houseCode="R5-001"
+        onClose={() => undefined}
+        onSuccess={onSuccess}
+        open
+      />,
+    );
+    return onSuccess;
+  }
+
+  it("takes a single photo and uploads it after saving", async () => {
+    const onSuccess = renderModal();
+    vi.spyOn(parkingApi, "uploadEvidence").mockResolvedValue({} as never);
+
+    const user = await fillAndPick([
+      new File(["a"], "a.jpg", { type: "image/jpeg" }),
+      new File(["b"], "b.jpg", { type: "image/jpeg" }),
+    ]);
+
+    expect(screen.getAllByRole("img")).toHaveLength(1);
+    expect(screen.getByRole("button", { name: "เลือกรูป" })).toBeDisabled();
+    await user.click(screen.getByRole("button", { name: "บันทึก" }));
+
+    await waitFor(() =>
+      expect(onSuccess).toHaveBeenCalledWith("บันทึกการกระทำผิดพร้อมรูปแล้ว"),
+    );
+    expect(parkingApi.uploadEvidence).toHaveBeenCalledOnce();
+    expect(parkingApi.uploadEvidence).toHaveBeenCalledWith(
+      "R5-001",
+      "violation-new",
+      expect.any(File),
+    );
+  });
+
+  it("keeps the violation and says so when the photo fails", async () => {
+    const onSuccess = renderModal();
+    vi.spyOn(parkingApi, "uploadEvidence").mockRejectedValue(
+      new ApiError("ไฟล์รูปใหญ่เกินไป", "HTTP_ERROR", 413),
+    );
+
+    const user = await fillAndPick([
+      new File(["a"], "a.jpg", { type: "image/jpeg" }),
+    ]);
+    await user.click(screen.getByRole("button", { name: "บันทึก" }));
+
+    await waitFor(() =>
+      expect(onSuccess).toHaveBeenCalledWith(
+        "บันทึกการกระทำผิดแล้ว แต่อัปโหลดรูปไม่สำเร็จ กดปุ่มกล้องในแถวนั้นเพื่อเพิ่มรูปอีกครั้ง",
+      ),
+    );
   });
 });

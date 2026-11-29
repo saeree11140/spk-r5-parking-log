@@ -43,7 +43,7 @@ server {
     add_header Strict-Transport-Security "max-age=31536000" always;
     add_header X-Content-Type-Options "nosniff" always;
     add_header Referrer-Policy "same-origin" always;
-    add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'" always;
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: https://*.backblazeb2.com; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'" always;
 
     location /api/ {
         proxy_pass http://127.0.0.1:3001; # CHANGE ME: this project's BACKEND_PORT
@@ -53,6 +53,17 @@ server {
         proxy_set_header X-Forwarded-For $remote_addr;
         proxy_set_header X-Forwarded-Proto $scheme;
         client_max_body_size 1m;
+    }
+
+    # Evidence photo upload: the backend refuses anything over 2 MB itself,
+    # so let a little more than that through for the multipart framing.
+    location ~ ^/api/houses/[^/]+/violations/[^/]+/evidence$ {
+        proxy_pass http://127.0.0.1:3001; # CHANGE ME: this project's BACKEND_PORT
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        client_max_body_size 3m;
     }
 
     # Vite puts a content hash in every asset file name.

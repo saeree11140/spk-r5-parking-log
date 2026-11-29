@@ -1,6 +1,7 @@
 {
   "name": "spk-r5-parking-log",
   "private": true,
+  "version": "1.1.0",
   "packageManager": "pnpm@11.9.0",
   "scripts": {
     "dev": "pnpm --parallel --filter './apps/*' dev",
@@ -12,9 +13,11 @@
     "test": "pnpm --filter @spk-r5-parking-log/shared-types test && pnpm --filter backend test --runInBand && pnpm --filter frontend test:run",
     "db:up": "docker compose up -d postgres",
     "db:down": "docker compose down",
+    "storage:up": "docker compose up -d evidence-s3 evidence-s3-bucket",
     "db:migrate": "pnpm --filter backend prisma:migrate",
     "db:seed": "pnpm --filter backend prisma:seed",
     "db:status": "pnpm --filter backend prisma:status",
+    "release": "node scripts/release.mjs",
     "lint": "pnpm --recursive lint",
     "format": "pnpm --recursive format"
   },

@@ -12,6 +12,8 @@ import { PasswordService } from '../src/auth/password.service';
 import { ApiExceptionFilter } from '../src/common/api-exception.filter';
 import { requireTestDatabaseUrl } from '../src/database/environment';
 import { PrismaService } from '../src/database/prisma.service';
+import { EVIDENCE_STORAGE } from '../src/evidence/evidence-storage';
+import { MemoryEvidenceStorage } from './memory-evidence-storage';
 
 export interface TestUserCredentials {
   id: string;
@@ -38,6 +40,7 @@ interface CreateUserOptions {
 class AuthTestHarness {
   readonly frontendUrl = 'http://localhost:3000';
   app!: INestApplication<App>;
+  readonly evidenceStorage = new MemoryEvidenceStorage();
   prisma!: PrismaService;
   private readonly userIds = new Set<string>();
   private ipSequence = 10;
@@ -46,7 +49,10 @@ class AuthTestHarness {
     requireTestDatabaseUrl();
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
-    }).compile();
+    })
+      .overrideProvider(EVIDENCE_STORAGE)
+      .useValue(this.evidenceStorage)
+      .compile();
     this.app = moduleFixture.createNestApplication();
     const httpInstance: unknown = this.app.getHttpAdapter().getInstance();
     (httpInstance as { set(name: string, value: unknown): void }).set(

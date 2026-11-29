@@ -63,6 +63,7 @@ enum AuditAction {
   DEACTIVATE
   LOCK
   UNLOCK
+  DELETE
 
   @@map("audit_action")
 }
@@ -162,8 +163,13 @@ model Evidence {
   fileName    String           @map("file_name") @db.VarChar(255)
   mimeType    String           @map("mime_type") @db.VarChar(128)
   sizeBytes   Int              @map("size_bytes")
+  uploadedById String?         @map("uploaded_by_id") @db.Uuid
+  deletedAt   DateTime?        @map("deleted_at") @db.Timestamptz(3)
+  deletedById String?          @map("deleted_by_id") @db.Uuid
   createdAt   DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
   violation   ParkingViolation @relation(fields: [violationId], references: [id], onDelete: Restrict)
+  uploadedBy  User?            @relation("EvidenceUploadedBy", fields: [uploadedById], references: [id], onDelete: Restrict)
+  deletedBy   User?            @relation("EvidenceDeletedBy", fields: [deletedById], references: [id], onDelete: Restrict)
 
   @@index([violationId])
   @@map("evidence")
@@ -185,6 +191,8 @@ model User {
   updatedAt             DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
   sessions              AuthSession[]
   loginFailures         LoginFailure[]
+  uploadedEvidence      Evidence[]     @relation("EvidenceUploadedBy")
+  deletedEvidence       Evidence[]     @relation("EvidenceDeletedBy")
 
   @@map("users")
 }

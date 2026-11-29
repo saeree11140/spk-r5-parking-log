@@ -13,6 +13,7 @@ import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as ChangePasswordRouteImport } from './routes/change-password'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
+import { Route as AuthenticatedChangelogRouteImport } from './routes/_authenticated/changelog'
 import { Route as AuthenticatedUsersRouteImport } from './routes/_authenticated/users'
 import { Route as AuthenticatedViolationCategoriesRouteImport } from './routes/_authenticated/violation-categories'
 import { Route as AuthenticatedHousesIndexRouteImport } from './routes/_authenticated/houses/index'
@@ -35,6 +36,11 @@ const LoginRoute = LoginRouteImport.update({
 const AuthenticatedIndexRoute = AuthenticatedIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedChangelogRoute = AuthenticatedChangelogRouteImport.update({
+  id: '/changelog',
+  path: '/changelog',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
 const AuthenticatedUsersRoute = AuthenticatedUsersRouteImport.update({
@@ -65,6 +71,7 @@ export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
   '/change-password': typeof ChangePasswordRoute
   '/login': typeof LoginRoute
+  '/changelog': typeof AuthenticatedChangelogRoute
   '/users': typeof AuthenticatedUsersRoute
   '/violation-categories': typeof AuthenticatedViolationCategoriesRoute
   '/houses/$houseCode': typeof AuthenticatedHousesHouseCodeRoute
@@ -73,6 +80,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/change-password': typeof ChangePasswordRoute
   '/login': typeof LoginRoute
+  '/changelog': typeof AuthenticatedChangelogRoute
   '/users': typeof AuthenticatedUsersRoute
   '/violation-categories': typeof AuthenticatedViolationCategoriesRoute
   '/': typeof AuthenticatedIndexRoute
@@ -84,6 +92,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteWithChildren
   '/change-password': typeof ChangePasswordRoute
   '/login': typeof LoginRoute
+  '/_authenticated/changelog': typeof AuthenticatedChangelogRoute
   '/_authenticated/users': typeof AuthenticatedUsersRoute
   '/_authenticated/violation-categories': typeof AuthenticatedViolationCategoriesRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
@@ -96,6 +105,7 @@ export interface FileRouteTypes {
     | '/'
     | '/change-password'
     | '/login'
+    | '/changelog'
     | '/users'
     | '/violation-categories'
     | '/houses/$houseCode'
@@ -104,6 +114,7 @@ export interface FileRouteTypes {
   to:
     | '/change-password'
     | '/login'
+    | '/changelog'
     | '/users'
     | '/violation-categories'
     | '/'
@@ -114,6 +125,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/change-password'
     | '/login'
+    | '/_authenticated/changelog'
     | '/_authenticated/users'
     | '/_authenticated/violation-categories'
     | '/_authenticated/'
@@ -157,6 +169,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedIndexRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/changelog': {
+      id: '/_authenticated/changelog'
+      path: '/changelog'
+      fullPath: '/changelog'
+      preLoaderRoute: typeof AuthenticatedChangelogRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/users': {
       id: '/_authenticated/users'
       path: '/users'
@@ -189,6 +208,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteChildren {
+  AuthenticatedChangelogRoute: typeof AuthenticatedChangelogRoute
   AuthenticatedUsersRoute: typeof AuthenticatedUsersRoute
   AuthenticatedViolationCategoriesRoute: typeof AuthenticatedViolationCategoriesRoute
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
@@ -197,6 +217,7 @@ interface AuthenticatedRouteChildren {
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
+  AuthenticatedChangelogRoute: AuthenticatedChangelogRoute,
   AuthenticatedUsersRoute: AuthenticatedUsersRoute,
   AuthenticatedViolationCategoriesRoute: AuthenticatedViolationCategoriesRoute,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,

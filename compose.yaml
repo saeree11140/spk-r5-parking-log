@@ -20,5 +20,37 @@ services:
       retries: 10
       start_period: 5s
 
+  # Local stand-in for the Backblaze B2 evidence bucket (S3 API).
+  evidence-s3:
+    image: chrislusf/seaweedfs:4.55
+    container_name: spk-r5-evidence-s3
+    restart: unless-stopped
+    command: server -s3 -dir=/data
+    ports:
+      # Loopback only, like Postgres. The browser loads signed URLs from here.
+      - "127.0.0.1:${EVIDENCE_S3_PORT:-8333}:8333"
+    volumes:
+      - evidence_data:/data
+
+  # One-shot: creates the bucket once the store answers, then exits.
+  evidence-s3-bucket:
+    image: chrislusf/seaweedfs:4.55
+    depends_on:
+      - evidence-s3
+    restart: "no"
+    environment:
+      BUCKET: ${EVIDENCE_S3_BUCKET:-spk-r5-evidence}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        for attempt in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
+          echo "s3.bucket.create -name $$BUCKET" | weed shell -master=evidence-s3:9333 > /tmp/out 2>&1
+          grep -Eq "created bucket|already exists" /tmp/out && exit 0
+          sleep 2
+        done
+        cat /tmp/out
+        exit 1
+
 volumes:
   postgres_data:
+  evidence_data:

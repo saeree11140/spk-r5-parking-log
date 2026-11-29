@@ -11,6 +11,8 @@ COPY apps/frontend/package.json apps/frontend/
 RUN pnpm install --frozen-lockfile --filter frontend...
 
 COPY packages/shared-types packages/shared-types
+# The "มีอะไรใหม่" page is built from it.
+COPY CHANGELOG.md ./
 COPY apps/frontend apps/frontend
 RUN pnpm --filter @spk-r5-parking-log/shared-types build \
     && pnpm --filter frontend build

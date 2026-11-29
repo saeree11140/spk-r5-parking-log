@@ -1513,3 +1513,187 @@ tbody tr:hover {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Evidence photos */
+.photo-picker {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+
+.photo-picker-header {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.photo-picker-header label {
+  font-weight: 600;
+}
+
+.photo-picker-header small {
+  color: var(--muted);
+}
+
+.photo-picker-list,
+.evidence-thumbnails {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.photo-picker-list li {
+  position: relative;
+}
+
+.photo-picker-list img,
+.evidence-thumbnails img {
+  display: block;
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.photo-picker-list .button {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 28px;
+  height: 28px;
+  min-height: 0;
+  padding: 0;
+  background: rgb(255 255 255 / 90%);
+}
+
+.evidence-thumbnails button {
+  padding: 0;
+  background: none;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.evidence-thumbnails button[aria-pressed="true"] {
+  border-color: var(--road-blue);
+}
+
+.evidence-gallery {
+  display: grid;
+  gap: 16px;
+}
+
+.evidence-viewer {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+
+.evidence-viewer img {
+  width: 100%;
+  max-height: 60vh;
+  object-fit: contain;
+  background: var(--canvas);
+  border-radius: 10px;
+}
+
+.evidence-viewer figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.evidence-empty {
+  margin: 0;
+  color: var(--muted);
+}
+
+.evidence-add {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+/* Version footer */
+.app-version {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 8px 10px 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.sidebar .app-version {
+  color: #8f99b5;
+}
+
+/* Card stays centred; the version sits at the bottom of the panel. */
+.auth-panel {
+  grid-template-rows: 1fr auto;
+}
+
+.auth-panel .app-version {
+  text-align: center;
+}
+
+.app-version a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Changelog */
+.changelog {
+  display: grid;
+  gap: 16px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.changelog article {
+  padding: 20px 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.changelog h2 {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  margin: 0 0 8px;
+  font-size: 20px;
+}
+
+.changelog h2 small {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.changelog h3 {
+  margin: 12px 0 4px;
+  font-size: 15px;
+}
+
+.changelog ul {
+  display: grid;
+  gap: 4px;
+  padding-left: 20px;
+  margin: 0;
+}

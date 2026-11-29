@@ -7,6 +7,7 @@ import type {
 import { DomainError } from '../common/domain-error';
 import { PrismaService } from '../database/prisma.service';
 import {
+  evidenceCountInclude,
   mapHouseDetail,
   mapHouseSummary,
   type HouseRecord,
@@ -42,7 +43,7 @@ export class HousesService {
           orderBy: [{ openedAt: 'desc' }, { cycleNumber: 'desc' }],
           include: {
             category: true,
-            violations: { include: { fine: true } },
+            violations: { include: { fine: true, ...evidenceCountInclude } },
           },
         },
       },
