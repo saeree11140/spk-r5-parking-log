@@ -140,19 +140,24 @@ describe('Violation evidence API (e2e)', () => {
     ).resolves.toBe(1);
   });
 
-  it('allows at most five images per violation', async () => {
+  it('allows one image per violation, and another once it is deleted', async () => {
     const violation = await createViolation();
     const image = await photo(200, 100);
-    for (let index = 0; index < 5; index += 1) {
-      await upload(violation.id, image).expect(201);
-    }
+    const first = bodyAs<EvidenceResponse>(
+      await upload(violation.id, image).expect(201),
+    );
 
     const response = await upload(violation.id, image).expect(409);
 
     expect(bodyAs<{ code: string }>(response).code).toBe(
       'EVIDENCE_LIMIT_REACHED',
     );
-    expect(harness.evidenceStorage.objects.size).toBe(5);
+    expect(harness.evidenceStorage.objects.size).toBe(1);
+
+    await withCsrf(
+      auth.agent.delete(`${evidencePath(violation.id)}/${first.id}`),
+    ).expect(204);
+    await upload(violation.id, image).expect(201);
   });
 
   it('refuses a missing file, a non-image and an oversized file', async () => {
@@ -178,7 +183,7 @@ describe('Violation evidence API (e2e)', () => {
     expect(harness.evidenceStorage.objects.size).toBe(0);
   });
 
-  it('soft-deletes: hidden from lists, file and row kept', async () => {
+  it('deletes the file but keeps the row for history', async () => {
     const violation = await createViolation();
     const created = bodyAs<EvidenceResponse>(
       await upload(violation.id, await photo(200, 100)).expect(201),
@@ -197,7 +202,7 @@ describe('Violation evidence API (e2e)', () => {
     });
     expect(row.deletedAt).toBeInstanceOf(Date);
     expect(row.deletedById).toEqual(expect.any(String));
-    expect(harness.evidenceStorage.objects.size).toBe(1);
+    expect(harness.evidenceStorage.objects.size).toBe(0);
     await expect(
       prisma.auditLog.count({
         where: {

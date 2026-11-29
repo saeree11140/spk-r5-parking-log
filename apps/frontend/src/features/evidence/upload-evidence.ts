@@ -4,8 +4,6 @@ import { parkingApi } from "@/lib/api/parking-api";
 import { shrinkImage } from "@/lib/image/shrink-image";
 import { invalidateParkingQueries } from "@/lib/query/keys";
 
-export const MAX_EVIDENCE_PER_VIOLATION = 5;
-
 export const evidenceKeys = {
   list: (houseCode: string, violationId: string) =>
     ["evidence", houseCode, violationId] as const,
@@ -16,19 +14,14 @@ export interface FailedUpload {
   message: string;
 }
 
-/**
- * Uploads photos one at a time so a dropped connection costs one photo, not
- * the batch. Returns the ones that did not make it, with the reason.
- */
+/** Shrinks and uploads photos; returns the ones that failed, with why. */
 export async function uploadEvidenceFiles(
   houseCode: string,
   violationId: string,
   files: File[],
-  onProgress?: (done: number, total: number) => void,
 ): Promise<FailedUpload[]> {
   const failed: FailedUpload[] = [];
-  for (const [index, file] of files.entries()) {
-    onProgress?.(index, files.length);
+  for (const file of files) {
     try {
       await parkingApi.uploadEvidence(
         houseCode,
@@ -42,7 +35,6 @@ export async function uploadEvidenceFiles(
       });
     }
   }
-  onProgress?.(files.length, files.length);
   return failed;
 }
 

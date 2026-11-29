@@ -11,7 +11,7 @@ import { findOpenCycleViolation } from '../parking/find-open-cycle-violation';
 import { normalizeEvidenceImage } from './evidence-image';
 import { EVIDENCE_STORAGE, type EvidenceStorage } from './evidence-storage';
 
-export const MAX_EVIDENCE_PER_VIOLATION = 5;
+export const MAX_EVIDENCE_PER_VIOLATION = 1;
 
 const uploaderInclude = {
   uploadedBy: { select: { displayName: true } },
@@ -145,6 +145,10 @@ export class EvidenceService {
         },
         actor,
       );
+      // Inside the transaction: if the file cannot be deleted, the row stays
+      // as it was and the user can try again. Deleting twice (a retried
+      // transaction) is harmless.
+      await this.storage.remove(evidence.objectKey);
     });
   }
 
@@ -188,7 +192,7 @@ async function assertCanAddEvidence(
     throw new DomainError(
       409,
       'EVIDENCE_LIMIT_REACHED',
-      `A violation can have at most ${MAX_EVIDENCE_PER_VIOLATION} images`,
+      'A violation already has its image; delete it to attach another',
     );
   }
 }

@@ -5,14 +5,12 @@ import { readS3StorageConfig, S3EvidenceStorage } from './s3-evidence-storage';
 
 export const EVIDENCE_STORAGE = Symbol('EVIDENCE_STORAGE');
 
-/**
- * Where evidence files live. Objects are never deleted through this port:
- * evidence is soft-deleted in the database, so the storage key needs no
- * delete permission.
- */
+/** Where evidence files live. */
 export interface EvidenceStorage {
   put(key: string, body: Buffer, contentType: string): Promise<void>;
   signedUrl(key: string): Promise<string>;
+  /** Deletes the file. Deleting a missing file is not an error. */
+  remove(key: string): Promise<void>;
 }
 
 /**
@@ -25,6 +23,10 @@ export class UnconfiguredEvidenceStorage implements EvidenceStorage {
   }
 
   signedUrl(): Promise<string> {
+    return Promise.reject(unavailable());
+  }
+
+  remove(): Promise<void> {
     return Promise.reject(unavailable());
   }
 }
