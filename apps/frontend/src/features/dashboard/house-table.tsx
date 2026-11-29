@@ -37,7 +37,15 @@ export function HouseTable({
               return (
                 <tr key={house.id}>
                   <td>
-                    <span className="house-code">{house.code}</span>
+                    {/* Also a link: on phones the detail column is off-screen. */}
+                    <Link
+                      aria-label={`ดูรายละเอียดบ้าน ${house.code}`}
+                      className="house-code"
+                      params={{ houseCode: house.code }}
+                      to="/houses/$houseCode"
+                    >
+                      {house.code}
+                    </Link>
                   </td>
                   <td>{house.actualHouseNumber ?? "—"}</td>
                   <td>{activity.violationCount}</td>

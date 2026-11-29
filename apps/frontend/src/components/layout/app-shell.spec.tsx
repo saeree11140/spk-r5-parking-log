@@ -118,4 +118,29 @@ describe("AppShell", () => {
     );
     expect(router.state.location.pathname).toBe("/");
   });
+
+  it("gives phones a bottom bar with every section, users for admins only", async () => {
+    useAuthStore.setState({
+      status: "authenticated",
+      user: makeAuthUser({ role: "STAFF" }),
+    });
+
+    await renderWithRouter(<AppShell>content</AppShell>, {
+      path: "/houses",
+    });
+
+    const bar = screen.getByRole("navigation", { name: "เมนูมือถือ" });
+    expect(
+      within(bar)
+        .getAllByRole("link")
+        .map((link) => [link.getAttribute("aria-label"), link.textContent]),
+    ).toEqual([
+      ["ภาพรวม", "ภาพรวม"],
+      ["รายชื่อบ้าน", "บ้าน"],
+      ["หมวดการกระทำผิด", "หมวด"],
+    ]);
+    expect(
+      within(bar).getByRole("link", { name: "รายชื่อบ้าน" }),
+    ).toHaveAttribute("aria-current", "page");
+  });
 });

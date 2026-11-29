@@ -140,9 +140,21 @@ export function CycleHistory({
 
                     return (
                       <tr data-violation-id={violation.id} key={violation.id}>
-                        <td>{violation.sequenceNumber ?? "—"}</td>
-                        <td>{formatThaiDateTime(violation.occurredAt)}</td>
-                        <td>
+                        <td className="cell-seq" data-label="ครั้งที่">
+                          {violation.sequenceNumber ?? "—"}
+                        </td>
+                        <td className="cell-date" data-label="วันเวลาเกิดเหตุ">
+                          {formatThaiDateTime(violation.occurredAt)}
+                        </td>
+                        <td
+                          className="cell-note"
+                          data-empty={
+                            !violation.note && !violation.cancellationReason
+                              ? ""
+                              : undefined
+                          }
+                          data-label="หมายเหตุ"
+                        >
                           {violation.note ?? "—"}
                           {violation.cancellationReason ? (
                             <small className="cancellation-reason">
@@ -150,17 +162,25 @@ export function CycleHistory({
                             </small>
                           ) : null}
                         </td>
-                        <td>
+                        <td className="cell-status" data-label="สถานะ">
                           <StatusBadge tone={violationTones[violation.status]}>
                             {violationLabels[violation.status]}
                           </StatusBadge>
                         </td>
-                        <td>
+                        <td
+                          className="cell-fine"
+                          data-empty={violation.fine ? undefined : ""}
+                          data-label="ค่าปรับ"
+                        >
                           {violation.fine
                             ? formatBaht(violation.fine.amountBaht)
                             : "—"}
                         </td>
-                        <td>
+                        <td
+                          className="cell-payment"
+                          data-empty={violation.fine?.paidAt ? undefined : ""}
+                          data-label="ชำระเมื่อ"
+                        >
                           {violation.fine?.paidAt ? (
                             <span className="payment-detail">
                               {formatThaiDateTime(violation.fine.paidAt)}
@@ -172,7 +192,7 @@ export function CycleHistory({
                             "—"
                           )}
                         </td>
-                        <td>
+                        <td className="cell-evidence" data-label="หลักฐาน">
                           {violation.evidenceCount > 0 || evidenceEditable ? (
                             <Button
                               aria-label={`รูปหลักฐาน${
@@ -190,7 +210,7 @@ export function CycleHistory({
                             "—"
                           )}
                         </td>
-                        <td>
+                        <td className="cell-actions" data-label="จัดการ">
                           <div className="row-actions">
                             {canMarkPaid ? (
                               <Button
