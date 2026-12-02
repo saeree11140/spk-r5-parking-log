@@ -75,9 +75,11 @@ export function HouseDetailPage({ houseCode }: { houseCode: string }) {
   return (
     <div className="page-stack">
       <nav aria-label="เส้นทางนำทาง" className="breadcrumbs">
-        <Link to="/">ภาพรวม</Link>
+        {/* The house list is where staff open a house from; match the
+            highlighted menu item. */}
+        <Link to="/houses">รายชื่อบ้าน</Link>
         <span aria-hidden="true">/</span>
-        <span>{house.code}</span>
+        <span aria-current="page">{house.code}</span>
       </nav>
       <header className="house-header">
         <div>
