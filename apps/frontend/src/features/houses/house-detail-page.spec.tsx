@@ -138,9 +138,9 @@ describe("HouseDetailPage", () => {
       await screen.findByRole("heading", { name: "R5-001" }),
     ).toBeInTheDocument();
 
-    expect(screen.getByRole("link", { name: "ภาพรวม" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "รายชื่อบ้าน" })).toHaveAttribute(
       "href",
-      "/",
+      "/houses",
     );
     expect(screen.getByText("รอบปัจจุบัน")).toBeInTheDocument();
     expect(

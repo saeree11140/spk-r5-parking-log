@@ -11,11 +11,16 @@
   --canvas-gradient: linear-gradient(180deg, #f8fbff 0%, #eef3fa 100%);
   --surface: #ffffff;
   --ink: #19223f;
-  --muted: #69738f;
+  --muted: #656e89;
   --border: #dfe5ef;
+  /* Edges of fields people type into or pick from: 3:1 against white so
+     the box is findable (WCAG 1.4.11). Cards keep the lighter --border. */
+  --control-border: #8590a6;
   --road-blue: #1f6fe0;
   --warning: #b7791f;
   --danger: #dc3545;
+  /* --danger is too light for text on the red tint; use this for words. */
+  --danger-text: #ca313f;
   --success: #1f9d55;
   --shadow: 0 8px 24px rgb(25 34 63 / 6%);
 
@@ -72,8 +77,10 @@ a {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Solid road-blue: 4.8:1 on white, 3.3:1 on the navy sidebar. A tinted
+   ring vanished on white (1.6:1). */
 :focus-visible {
-  outline: 3px solid rgb(31 111 224 / 35%);
+  outline: 3px solid var(--road-blue);
   outline-offset: 2px;
 }
 
@@ -365,7 +372,8 @@ a {
 }
 
 .status-badge--info {
-  color: var(--road-blue);
+  /* A shade under --road-blue: 4.5:1 on the blue tint. */
+  color: #1e6cd9;
   background: var(--tint-blue);
   border-color: var(--tint-blue-border);
 }
@@ -546,13 +554,13 @@ a {
   gap: 10px;
   padding: 0 13px;
   color: var(--muted);
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: 9px;
 }
 
 .search-field:focus-within {
   border-color: var(--road-blue);
-  box-shadow: 0 0 0 3px rgb(31 111 224 / 12%);
+  box-shadow: 0 0 0 1px var(--road-blue);
 }
 
 .search-field input {
@@ -589,10 +597,10 @@ a {
   padding: 10px 44px 10px 12px;
   color: var(--ink);
   text-overflow: ellipsis;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: 9px;
   background: var(--surface)
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2369738f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23656e89' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
     no-repeat right 14px center / 16px 16px;
   appearance: none;
   cursor: pointer;
@@ -602,7 +610,7 @@ a {
 .form-field select:focus {
   border-color: var(--road-blue);
   outline: 0;
-  box-shadow: 0 0 0 3px rgb(31 111 224 / 12%);
+  box-shadow: 0 0 0 1px var(--road-blue);
 }
 
 .select-field select:disabled,
@@ -922,7 +930,7 @@ a.house-code:hover {
   min-height: 44px;
   padding: 10px 12px;
   color: var(--ink);
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: 9px;
   background: var(--surface);
 }
@@ -936,7 +944,7 @@ a.house-code:hover {
 .form-field textarea:focus {
   border-color: var(--road-blue);
   outline: 0;
-  box-shadow: 0 0 0 3px rgb(31 111 224 / 12%);
+  box-shadow: 0 0 0 1px var(--road-blue);
 }
 
 .date-time-picker__controls {
@@ -959,7 +967,7 @@ a.house-code:hover {
   justify-content: space-between;
   color: var(--ink);
   font-weight: 400;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   background: var(--surface);
 }
 
@@ -978,7 +986,7 @@ a.house-code:hover {
 .date-time-picker__date-trigger:focus-visible {
   border-color: var(--road-blue);
   outline: 0;
-  box-shadow: 0 0 0 3px rgb(31 111 224 / 12%);
+  box-shadow: 0 0 0 1px var(--road-blue);
 }
 
 .date-time-picker__time-input {
@@ -1105,7 +1113,7 @@ a.house-code:hover {
 }
 
 .date-time-picker__cell:focus-visible {
-  outline: 3px solid rgb(31 111 224 / 30%);
+  outline: 3px solid var(--road-blue);
   outline-offset: 1px;
 }
 
@@ -1137,7 +1145,7 @@ a.house-code:hover {
 
 .field-error,
 .form-error {
-  color: var(--danger);
+  color: var(--danger-text);
 }
 
 .field-error {
@@ -1520,8 +1528,10 @@ a.house-code:hover {
     flex-direction: column;
   }
 
+  /* Two per row: four stacked cards pushed the history a full screen down. */
   .metric-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
   }
 
   .house-header,
@@ -1531,11 +1541,17 @@ a.house-code:hover {
   }
 
   .house-summary-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .house-summary-card {
+    padding: 14px;
   }
 
   .metric-card {
     min-height: 108px;
+    padding: 14px;
   }
 }
 
@@ -1932,5 +1948,57 @@ a.house-code:hover {
 
   .cycle-totals dd {
     font-size: 18px;
+  }
+}
+
+/* Fingers need 44px; a mouse is fine with the compact desktop rows. */
+@media (pointer: coarse) {
+  .row-actions .button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+/* Users table: one labelled card per account on phones. */
+@media (max-width: 800px) {
+  .user-table thead {
+    display: none;
+  }
+
+  .user-table,
+  .user-table tbody,
+  .user-table td {
+    display: block;
+    white-space: normal;
+  }
+
+  .user-table tr {
+    display: grid;
+    gap: 6px;
+    padding: 16px;
+    border-bottom: 1px solid #e8edf4;
+  }
+
+  .user-table tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .user-table td {
+    padding: 0;
+    border: 0;
+  }
+
+  .user-table td.system-type {
+    font-weight: 700;
+  }
+
+  .user-table td[data-label]::before {
+    content: attr(data-label) ": ";
+    color: var(--muted);
+    font-size: 15px;
+  }
+
+  .user-table .row-actions {
+    justify-content: flex-end;
   }
 }

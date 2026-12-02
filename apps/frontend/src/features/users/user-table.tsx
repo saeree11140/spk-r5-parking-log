@@ -21,7 +21,7 @@ export function UserTable({
   return (
     <div className="table-card">
       <div className="table-scroll">
-        <table>
+        <table className="user-table">
           <thead>
             <tr>
               <th>ชื่อผู้ใช้</th>
@@ -36,27 +36,27 @@ export function UserTable({
             {users.map((user) => (
               <tr key={user.id}>
                 <td className="system-type">{user.username}</td>
-                <td>{user.displayName}</td>
-                <td>
+                <td data-label="ชื่อที่แสดง">{user.displayName}</td>
+                <td data-label="สิทธิ์">
                   <StatusBadge
                     tone={user.role === "ADMIN" ? "info" : "neutral"}
                   >
                     {roleLabels[user.role]}
                   </StatusBadge>
                 </td>
-                <td>
+                <td data-label="สถานะ">
                   <StatusBadge tone={user.isActive ? "success" : "danger"}>
                     {user.isActive ? "ใช้งาน" : "ปิดบัญชี"}
                   </StatusBadge>
                 </td>
-                <td>
+                <td data-label="รหัสผ่าน">
                   {user.mustChangePassword ? (
                     <StatusBadge tone="warning">รอเปลี่ยนรหัสผ่าน</StatusBadge>
                   ) : (
                     "ปกติ"
                   )}
                 </td>
-                <td>
+                <td className="cell-actions">
                   <div className="row-actions">
                     <Button
                       aria-label={`แก้ไข ${user.username}`}
