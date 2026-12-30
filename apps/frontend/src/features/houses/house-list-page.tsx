@@ -8,12 +8,15 @@ import { HouseFilters } from "@/features/dashboard/house-filters";
 import { HouseTable } from "@/features/dashboard/house-table";
 import { parkingApi } from "@/lib/api/parking-api";
 import { queryKeys } from "@/lib/query/keys";
+import { usePageTitle } from "@/lib/use-page-title";
 import { useDashboardStore } from "@/stores/dashboard-store";
 
 export function HouseListPage() {
+  usePageTitle("รายชื่อบ้าน");
   const searchQuery = useDashboardStore((state) => state.searchQuery);
   const houseFilter = useDashboardStore((state) => state.houseFilter);
   const categoryFilter = useDashboardStore((state) => state.categoryFilter);
+  const clearFilters = useDashboardStore((state) => state.clearFilters);
   const housesQuery = useQuery({
     queryFn: parkingApi.getHouses,
     queryKey: queryKeys.houses,
@@ -79,6 +82,7 @@ export function HouseListPage() {
           <HouseFilters />
           {filteredHouses.length === 0 ? (
             <EmptyState
+              action={<Button onClick={clearFilters}>ล้างตัวกรอง</Button>}
               description="ลองเปลี่ยนคำค้นหาหรือตัวกรอง"
               title="ไม่พบบ้านตามเงื่อนไข"
             />

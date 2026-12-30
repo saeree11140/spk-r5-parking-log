@@ -140,7 +140,11 @@ export function CycleHistory({
 
                     return (
                       <tr data-violation-id={violation.id} key={violation.id}>
-                        <td className="cell-seq" data-label="ครั้งที่">
+                        <td
+                          className="cell-seq"
+                          data-empty={violation.sequenceNumber ? undefined : ""}
+                          data-label="ครั้งที่"
+                        >
                           {violation.sequenceNumber ?? "—"}
                         </td>
                         <td className="cell-date" data-label="วันเวลาเกิดเหตุ">
@@ -155,7 +159,8 @@ export function CycleHistory({
                           }
                           data-label="หมายเหตุ"
                         >
-                          {violation.note ?? "—"}
+                          {violation.note ??
+                            (violation.cancellationReason ? null : "—")}
                           {violation.cancellationReason ? (
                             <small className="cancellation-reason">
                               เหตุผล: {violation.cancellationReason}
@@ -192,7 +197,15 @@ export function CycleHistory({
                             "—"
                           )}
                         </td>
-                        <td className="cell-evidence" data-label="หลักฐาน">
+                        <td
+                          className="cell-evidence"
+                          data-empty={
+                            violation.evidenceCount > 0 || evidenceEditable
+                              ? undefined
+                              : ""
+                          }
+                          data-label="หลักฐาน"
+                        >
                           {violation.evidenceCount > 0 || evidenceEditable ? (
                             <Button
                               aria-label={`รูปหลักฐาน${

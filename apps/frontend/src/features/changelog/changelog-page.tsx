@@ -1,6 +1,7 @@
 import changelogMarkdown from "../../../../../CHANGELOG.md?raw";
 
 import { APP_RELEASE } from "@/lib/app-release";
+import { usePageTitle } from "@/lib/use-page-title";
 import { parseChangelog } from "@/lib/changelog";
 
 const releases = parseChangelog(changelogMarkdown);
@@ -12,6 +13,8 @@ function formatReleaseDate(date: string): string {
 }
 
 export function ChangelogPage() {
+  usePageTitle("มีอะไรใหม่");
+
   return (
     <div className="page-stack">
       <header className="page-header">

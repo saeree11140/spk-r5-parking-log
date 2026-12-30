@@ -9,10 +9,12 @@ import { renderWithQueryClient } from "@/test/render";
 import { Modal } from "./modal";
 
 function ModalHarness({
+  dirty = false,
   onClose = () => undefined,
   pending = false,
   portalChild = false,
 }: {
+  dirty?: boolean;
   onClose?: () => void;
   pending?: boolean;
   portalChild?: boolean;
@@ -28,6 +30,7 @@ function ModalHarness({
         เปิด
       </button>
       <Modal
+        dirty={dirty}
         initialFocus="input"
         onClose={() => {
           onClose();
@@ -151,5 +154,39 @@ describe("Modal", () => {
 
     expect(onClose).not.toHaveBeenCalled();
     expect(screen.getByRole("dialog")).toBeInTheDocument();
+  });
+
+  describe("with unsaved input", () => {
+    async function openAndEscape() {
+      const user = userEvent.setup();
+      const onClose = vi.fn();
+      renderWithQueryClient(<ModalHarness dirty onClose={onClose} />);
+      await user.click(screen.getByRole("button", { name: "เปิด" }));
+      await user.click(screen.getByRole("textbox", { name: "หมายเหตุ" }));
+      await user.keyboard("{Escape}");
+      return { onClose, user };
+    }
+
+    it("asks before closing and returns to the same field", async () => {
+      const { onClose, user } = await openAndEscape();
+
+      expect(onClose).not.toHaveBeenCalled();
+      expect(screen.getByRole("alert")).toHaveTextContent("ยังไม่ได้บันทึก");
+      expect(screen.getByRole("button", { name: "กรอกต่อ" })).toHaveFocus();
+
+      await user.keyboard("{Escape}");
+      expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+      expect(screen.getByRole("textbox", { name: "หมายเหตุ" })).toHaveFocus();
+      expect(onClose).not.toHaveBeenCalled();
+    });
+
+    it("closes once the user agrees to lose it", async () => {
+      const { onClose, user } = await openAndEscape();
+
+      await user.click(screen.getByRole("button", { name: "ปิดโดยไม่บันทึก" }));
+
+      expect(onClose).toHaveBeenCalledOnce();
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
   });
 });

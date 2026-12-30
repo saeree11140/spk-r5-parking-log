@@ -77,6 +77,43 @@ describe("UsersPage", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("confirms by name after creating an account", async () => {
+    const user = userEvent.setup();
+    const admin = {
+      ...makeAuthUser(),
+      createdAt: "2026-08-01T00:00:00.000Z",
+      lockedUntil: null,
+      updatedAt: "2026-08-01T00:00:00.000Z",
+    };
+    useAuthStore.setState({ status: "authenticated", user: admin });
+    vi.mocked(usersApi.list).mockResolvedValue([admin]);
+    vi.mocked(usersApi.create).mockResolvedValue({
+      ...admin,
+      id: "user-2",
+      role: "STAFF",
+      username: "staff.one",
+    });
+    await renderWithRouter(<UsersPage />, { path: "/users" });
+
+    await user.click(
+      await screen.findByRole("button", { name: "สร้างผู้ใช้" }),
+    );
+    const dialog = screen.getByRole("dialog");
+    await user.type(within(dialog).getByLabelText("ชื่อผู้ใช้"), "staff.one");
+    await user.type(within(dialog).getByLabelText("ชื่อที่แสดง"), "หนึ่ง");
+    await user.type(
+      within(dialog).getByLabelText("รหัสผ่านชั่วคราว"),
+      "StrongPassword123",
+    );
+    await user.click(
+      within(dialog).getByRole("button", { name: "สร้างผู้ใช้" }),
+    );
+
+    expect(
+      await screen.findByText("สร้างผู้ใช้ staff.one แล้ว"),
+    ).toBeInTheDocument();
+  });
+
   describe("closing and opening an account", () => {
     function showUser(isActive: boolean): UserSummary {
       const target: UserSummary = {

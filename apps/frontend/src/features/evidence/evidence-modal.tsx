@@ -75,6 +75,7 @@ export function EvidenceModal({
 
   return (
     <Modal
+      dirty={pendingFiles.length > 0}
       footer={
         <Button disabled={busy} onClick={onClose}>
           ปิด
@@ -166,6 +167,7 @@ export function EvidenceModal({
         {editable && evidenceQuery.isSuccess && !photo ? (
           <div className="evidence-add">
             <PhotoPicker
+              label="เพิ่มรูปหลักฐาน"
               disabled={busy}
               files={pendingFiles}
               onChange={setPendingFiles}

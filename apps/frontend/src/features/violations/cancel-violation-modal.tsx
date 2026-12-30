@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
+import { FormField } from "@/components/ui/form-field";
 import { Modal } from "@/components/ui/modal";
 import { ApiError } from "@/lib/api/api-error";
 import { parkingApi } from "@/lib/api/parking-api";
@@ -62,6 +63,7 @@ export function CancelViolationModal({
 
   return (
     <Modal
+      dirty={form.formState.isDirty}
       footer={
         <>
           <Button disabled={mutation.isPending} onClick={close}>
@@ -87,15 +89,14 @@ export function CancelViolationModal({
         <p className="confirmation-copy">
           ระบบจะเก็บประวัติการยกเลิกและคำนวณลำดับกับค่าปรับใหม่
         </p>
-        <label className="form-field">
-          <span>เหตุผลที่ยกเลิก</span>
-          <textarea rows={4} {...form.register("reason")} />
-          {form.formState.errors.reason ? (
-            <small className="field-error">
-              {form.formState.errors.reason.message}
-            </small>
-          ) : null}
-        </label>
+        <FormField
+          error={form.formState.errors.reason?.message}
+          label="เหตุผลที่ยกเลิก"
+        >
+          {(control) => (
+            <textarea {...control} rows={4} {...form.register("reason")} />
+          )}
+        </FormField>
         {mutation.isError ? (
           <p className="form-error" role="alert">
             {errorMessage}

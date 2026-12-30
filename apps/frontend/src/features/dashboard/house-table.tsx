@@ -18,7 +18,7 @@ export function HouseTable({
   return (
     <div className="table-card">
       <div className="table-scroll">
-        <table>
+        <table className="house-table">
           <thead>
             <tr>
               <th scope="col">รหัสบ้าน</th>
@@ -27,7 +27,9 @@ export function HouseTable({
               <th scope="col">ค่าปรับรอชำระ</th>
               <th scope="col">ยอดค้าง</th>
               <th scope="col">สถานะ</th>
-              <th scope="col">จัดการ</th>
+              <th className="cell-detail" scope="col">
+                จัดการ
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -36,8 +38,8 @@ export function HouseTable({
 
               return (
                 <tr key={house.id}>
-                  <td>
-                    {/* Also a link: on phones the detail column is off-screen. */}
+                  <td className="cell-code">
+                    {/* Also a link: narrow tables drop the detail column. */}
                     <Link
                       aria-label={`ดูรายละเอียดบ้าน ${house.code}`}
                       className="house-code"
@@ -47,16 +49,22 @@ export function HouseTable({
                       {house.code}
                     </Link>
                   </td>
-                  <td>{house.actualHouseNumber ?? "—"}</td>
-                  <td>{activity.violationCount}</td>
-                  <td>{activity.pendingFineCount}</td>
-                  <td>{formatBaht(activity.pendingAmountBaht)}</td>
-                  <td>
+                  <td className="cell-number" data-label="เลขที่">
+                    {house.actualHouseNumber ?? "—"}
+                  </td>
+                  <td data-label="กระทำผิด">{activity.violationCount}</td>
+                  <td data-label="ค่าปรับรอชำระ">
+                    {activity.pendingFineCount}
+                  </td>
+                  <td data-label="ยอดค้าง">
+                    {formatBaht(activity.pendingAmountBaht)}
+                  </td>
+                  <td className="cell-status">
                     <StatusBadge tone={house.isActive ? "success" : "neutral"}>
                       {house.isActive ? "ใช้งาน" : "ปิดใช้งาน"}
                     </StatusBadge>
                   </td>
-                  <td>
+                  <td className="cell-detail">
                     <Link
                       className="detail-link"
                       params={{ houseCode: house.code }}

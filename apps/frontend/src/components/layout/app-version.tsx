@@ -27,9 +27,7 @@ export function AppVersion({
   return (
     <p className="app-version">
       {linkToChangelog ? (
-        <Link title="มีอะไรใหม่" to="/changelog">
-          {label}
-        </Link>
+        <Link to="/changelog">มีอะไรใหม่ใน{label}</Link>
       ) : (
         <span>{label}</span>
       )}

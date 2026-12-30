@@ -5,6 +5,7 @@ import { Controller, useForm } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
 import { DateTimePickerField } from "@/components/ui/date-time-picker";
+import { FormField } from "@/components/ui/form-field";
 import { Modal } from "@/components/ui/modal";
 import { formatBaht } from "@/features/dashboard/dashboard-summary";
 import { parkingApi } from "@/lib/api/parking-api";
@@ -70,6 +71,7 @@ export function MarkFinePaidModal({
 
   return (
     <Modal
+      dirty={form.formState.isDirty}
       footer={
         <>
           <Button disabled={mutation.isPending} onClick={close}>
@@ -121,20 +123,20 @@ export function MarkFinePaidModal({
             />
           )}
         />
-        <label className="form-field">
-          <span>เลขอ้างอิง</span>
-          <input
-            maxLength={129}
-            placeholder="เช่น เลขที่ใบเสร็จ (ถ้ามี)"
-            type="text"
-            {...form.register("reference")}
-          />
-          {form.formState.errors.reference ? (
-            <small className="field-error">
-              {form.formState.errors.reference.message}
-            </small>
-          ) : null}
-        </label>
+        <FormField
+          error={form.formState.errors.reference?.message}
+          label="เลขอ้างอิง"
+        >
+          {(control) => (
+            <input
+              {...control}
+              maxLength={129}
+              placeholder="เช่น เลขที่ใบเสร็จ (ถ้ามี)"
+              type="text"
+              {...form.register("reference")}
+            />
+          )}
+        </FormField>
         {mutation.isError ? (
           <p className="form-error" role="alert">
             {mutation.error instanceof Error

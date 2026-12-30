@@ -2,6 +2,7 @@ import type { ViolationCategorySummary } from "@spk-r5-parking-log/shared-types"
 import { Controller, type UseFormReturn } from "react-hook-form";
 
 import { DateTimePickerField } from "@/components/ui/date-time-picker";
+import { FormField } from "@/components/ui/form-field";
 import type {
   CreateViolationFormInput,
   CreateViolationFormValues,
@@ -29,29 +30,30 @@ export function ViolationFormFields({
   return (
     <>
       {category.kind === "select" ? (
-        <label className="select-field">
-          <span>หมวด</span>
-          <select
-            disabled={pending || category.options === undefined}
-            {...form.register("categoryId")}
-          >
-            <option value="">
-              {category.options === undefined
-                ? "กำลังโหลดหมวด..."
-                : "เลือกหมวด"}
-            </option>
-            {category.options?.map((option) => (
-              <option key={option.id} value={option.id}>
-                {option.name}
+        <FormField
+          className="select-field"
+          error={form.formState.errors.categoryId?.message}
+          label="หมวด"
+        >
+          {(control) => (
+            <select
+              {...control}
+              disabled={pending || category.options === undefined}
+              {...form.register("categoryId")}
+            >
+              <option value="">
+                {category.options === undefined
+                  ? "กำลังโหลดหมวด..."
+                  : "เลือกหมวด"}
               </option>
-            ))}
-          </select>
-          {form.formState.errors.categoryId ? (
-            <small className="field-error">
-              {form.formState.errors.categoryId.message}
-            </small>
-          ) : null}
-        </label>
+              {category.options?.map((option) => (
+                <option key={option.id} value={option.id}>
+                  {option.name}
+                </option>
+              ))}
+            </select>
+          )}
+        </FormField>
       ) : (
         <div className="form-field">
           <span>หมวด</span>
@@ -75,20 +77,17 @@ export function ViolationFormFields({
           />
         )}
       />
-      <label className="form-field">
-        <span>หมายเหตุ</span>
-        <textarea
-          maxLength={1_001}
-          placeholder="รายละเอียดเพิ่มเติม (ถ้ามี)"
-          rows={4}
-          {...form.register("note")}
-        />
-        {form.formState.errors.note ? (
-          <small className="field-error">
-            {form.formState.errors.note.message}
-          </small>
-        ) : null}
-      </label>
+      <FormField error={form.formState.errors.note?.message} label="หมายเหตุ">
+        {(control) => (
+          <textarea
+            {...control}
+            maxLength={1_001}
+            placeholder="รายละเอียดเพิ่มเติม (ถ้ามี)"
+            rows={4}
+            {...form.register("note")}
+          />
+        )}
+      </FormField>
     </>
   );
 }

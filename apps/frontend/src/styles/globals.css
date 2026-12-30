@@ -43,9 +43,16 @@
 
 html {
   min-height: 100%;
+  /* Reserves the scrollbar's space so locking the page does not shift it. */
+  scrollbar-gutter: stable;
   background:
     var(--canvas-gradient) fixed,
     var(--canvas);
+}
+
+/* The page behind an open dialog stays put. */
+html:has(.modal-backdrop) {
+  overflow: hidden;
 }
 
 body {
@@ -303,7 +310,13 @@ a {
 
 .sidebar .sidebar-logout,
 .sidebar .sidebar-toggle {
+  justify-content: flex-start;
   color: #c9d0e3;
+}
+
+.app-shell--collapsed .sidebar-logout,
+.app-shell--collapsed .sidebar-toggle {
+  justify-content: center;
 }
 
 .sidebar .button--ghost:hover {
@@ -316,16 +329,20 @@ a {
   inset: 0;
   z-index: 100;
   display: grid;
+  grid-template-rows: minmax(0, 1fr);
   padding: 24px;
   place-items: center;
   background: rgb(25 34 63 / 55%);
   animation: fade-in 160ms ease-out;
 }
 
+/* Only the content scrolls; the title and buttons stay in view. */
 .modal-panel {
+  display: flex;
   width: min(100%, 560px);
-  max-height: min(90vh, 760px);
-  overflow: auto;
+  max-height: min(100%, 760px);
+  flex-direction: column;
+  overflow: hidden;
   background: var(--surface);
   border-radius: 16px;
   box-shadow: 0 24px 70px rgb(25 34 63 / 25%);
@@ -335,6 +352,7 @@ a {
 .modal-header,
 .modal-footer {
   display: flex;
+  flex: none;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
@@ -351,12 +369,27 @@ a {
 }
 
 .modal-content {
+  min-height: 0;
   padding: 22px;
+  overflow: auto;
+  overscroll-behavior: contain;
 }
 
 .modal-footer {
   justify-content: flex-end;
   border-top: 1px solid var(--border);
+}
+
+.modal-footer--discard {
+  flex-wrap: wrap;
+  gap: 12px;
+  background: var(--tint-amber);
+}
+
+.modal-footer--discard p {
+  flex: 1 1 100%;
+  margin: 0;
+  color: #8a5a00;
 }
 
 .status-badge {
@@ -370,6 +403,7 @@ a {
   background: #f1f4f9;
   font-size: 13px;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .status-badge--info {
@@ -471,6 +505,11 @@ a {
   align-items: end;
   justify-content: space-between;
   gap: 24px;
+}
+
+.page-header .button {
+  flex: none;
+  white-space: nowrap;
 }
 
 .page-header h1,
@@ -767,7 +806,7 @@ a.house-code:hover {
   gap: 20px;
 }
 
-.house-summary-category h3 {
+.house-summary-category h2 {
   margin: 0;
   font:
     600 18px/1.3 var(--font-system),
@@ -871,10 +910,11 @@ a.house-code:hover {
     sans-serif;
 }
 
+/* Eight columns: tight sides let the table fit a 1440px screen with the
+   sidebar open. */
 .cycle-table th,
 .cycle-table td {
-  padding-top: 18px;
-  padding-bottom: 18px;
+  padding: 18px 12px;
 }
 
 .cycle-table th {
@@ -921,8 +961,37 @@ a.house-code:hover {
   gap: 18px;
 }
 
-.form-field > span {
+.form-field > span,
+.form-field > label {
   font-weight: 600;
+}
+
+.form-field input[aria-invalid],
+.form-field textarea[aria-invalid],
+.select-field select[aria-invalid] {
+  border-color: var(--danger-text);
+}
+
+.password-input {
+  position: relative;
+}
+
+.form-field .password-input input {
+  padding-right: 54px;
+}
+
+/* Edge draws its own reveal button; one is enough. */
+.password-input input::-ms-reveal {
+  display: none;
+}
+
+.form-stack .password-input .button {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 48px;
+  min-height: 44px;
+  padding: 0;
+  color: var(--muted);
 }
 
 .form-field input,
@@ -1133,14 +1202,35 @@ a.house-code:hover {
   .date-time-picker__controls {
     grid-template-columns: 1fr;
   }
+}
 
+/* Seven finger-sized days across the narrowest phone. */
+@media (pointer: coarse), (max-width: 420px) {
   .date-time-picker__calendar {
-    padding: 14px;
+    padding: 6px;
+  }
+
+  .date-time-picker__month-caption {
+    margin-bottom: 0;
+  }
+
+  .date-time-picker__grid {
+    border-spacing: 0;
+  }
+
+  .date-time-picker__month-caption,
+  .date-time-picker__nav,
+  .date-time-picker__cell {
+    height: 44px;
+  }
+
+  .date-time-picker__nav {
+    width: 44px;
   }
 
   .date-time-picker__cell {
-    width: 34px;
-    height: 34px;
+    width: 100%;
+    max-width: 44px;
   }
 }
 
@@ -1150,7 +1240,8 @@ a.house-code:hover {
 }
 
 .field-error {
-  font-size: 12px;
+  font-size: 15px;
+  line-height: 22px;
 }
 
 .form-error {
@@ -1257,7 +1348,7 @@ a.house-code:hover {
   max-width: 620px;
 }
 
-.auth-intro h1 {
+.auth-intro h2 {
   max-width: 600px;
   margin: 10px 0 18px;
   font:
@@ -1326,13 +1417,13 @@ a.house-code:hover {
   margin-bottom: 24px;
 }
 
-.auth-card h2,
+.auth-card h1,
 .password-card h1 {
   margin: 7px 0 8px;
   font-family: var(--font-system), sans-serif;
 }
 
-.auth-card h2 {
+.auth-card h1 {
   font-size: 32px;
 }
 
@@ -1522,7 +1613,7 @@ a.house-code:hover {
 
   .modal-panel {
     width: 100%;
-    max-height: 94vh;
+    max-height: 96%;
     border-radius: 16px 16px 0 0;
   }
 }
@@ -1713,6 +1804,32 @@ a.house-code:hover {
   text-underline-offset: 2px;
 }
 
+.content-version {
+  display: none;
+  margin-top: 24px;
+}
+
+.app-shell--collapsed .content-version {
+  display: block;
+}
+
+.content-version .app-version {
+  padding: 0;
+  font-size: 14px;
+}
+
+.content-version .app-version a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+}
+
+@media (max-width: 800px) {
+  .content-version {
+    display: block;
+  }
+}
+
 /* Changelog */
 .changelog {
   display: grid;
@@ -1790,7 +1907,8 @@ a.house-code:hover {
   }
 
   .bottom-nav-link--active {
-    color: var(--road-blue);
+    /* As .status-badge--info: --road-blue is 4.3:1 on this tint. */
+    color: #1e6cd9;
     background: var(--tint-blue);
   }
 
@@ -1821,7 +1939,7 @@ a.house-code:hover {
   flex-wrap: nowrap;
 }
 
-@container (max-width: 1100px) {
+@container (max-width: 1060px) {
   .cycle-table thead {
     display: none;
   }
@@ -1964,19 +2082,80 @@ a.house-code:hover {
   }
 }
 
-/* A long category name wraps, so the status and buttons stay on screen. */
-.category-table .cell-title {
-  min-width: 14rem;
+/* Tables adapt to the room they get, not to the screen: an open sidebar
+   leaves a laptop's table narrower than a tablet's. */
+.table-card {
+  container-type: inline-size;
+}
+
+/* Long names wrap, so the status and buttons stay on screen. */
+.card-table .cell-title,
+.card-table .cell-name {
+  min-width: 10rem;
   overflow-wrap: anywhere;
   white-space: normal;
 }
 
-.category-table .row-actions {
+.card-table .row-actions {
   flex-wrap: nowrap;
 }
 
-/* Users and categories: one labelled card per row on phones. */
-@media (max-width: 800px) {
+/* Houses: drop the second link and wrap the headings, then a card with the
+   three numbers side by side. */
+@container (max-width: 980px) {
+  .house-table th {
+    white-space: normal;
+  }
+
+  .house-table .cell-detail {
+    display: none;
+  }
+}
+
+@container (max-width: 620px) {
+  .house-table thead {
+    display: none;
+  }
+
+  .house-table,
+  .house-table tbody {
+    display: block;
+  }
+
+  .house-table tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: center;
+    gap: 10px 12px;
+    padding: 14px 16px;
+    border-bottom: 1px solid #e8edf4;
+  }
+
+  .house-table tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .house-table td {
+    padding: 0;
+    border: 0;
+  }
+
+  .house-table td[data-label]::before {
+    display: block;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 20px;
+    content: attr(data-label);
+  }
+
+  .house-table .cell-status {
+    grid-area: 1 / 3;
+    justify-self: end;
+  }
+}
+
+/* Users and categories: one labelled card per row. */
+@container (max-width: 880px) {
   .card-table thead {
     display: none;
   }
@@ -2016,5 +2195,26 @@ a.house-code:hover {
 
   .card-table .row-actions {
     justify-content: flex-end;
+  }
+}
+
+/* Cards with room to spare keep their buttons beside the text. */
+@container (min-width: 480px) and (max-width: 880px) {
+  .card-table tr {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+
+  .card-table td {
+    grid-column: 1;
+  }
+
+  .card-table .cell-actions {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
+  .user-table .cell-actions {
+    grid-row: 1 / span 5;
   }
 }

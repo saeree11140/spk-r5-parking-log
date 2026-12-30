@@ -152,7 +152,7 @@ describe("HouseDetailPage", () => {
       screen
         .getAllByRole("heading", { level: 2 })
         .map((heading) => heading.textContent),
-    ).toEqual(["ประวัติรอบ", "รอบที่ 2", "รอบที่ 1"]);
+    ).toEqual(["จอดรถผิดระเบียบ", "ประวัติรอบ", "รอบที่ 2", "รอบที่ 1"]);
     expect(
       within(
         screen.getByRole("region", { name: "จอดรถผิดระเบียบ รอบที่ 2" }),
@@ -503,5 +503,40 @@ describe("HouseDetailPage", () => {
     expect(within(rows[0]!).getByText("฿0")).toBeInTheDocument();
     expect(within(rows[2]!).getByText("รอชำระค่าปรับ")).toBeInTheDocument();
     expect(within(rows[2]!).getByText("฿1,000")).toBeInTheDocument();
+  });
+
+  it("starts a new violation at the time the form opens, not the page", async () => {
+    vi.useFakeTimers({
+      now: new Date("2026-12-30T01:00:00.000Z"),
+      toFake: ["Date"],
+    });
+    try {
+      const user = userEvent.setup();
+      vi.spyOn(parkingApi, "getHouse").mockResolvedValue(house);
+      vi.spyOn(parkingApi, "getViolationCategories").mockResolvedValue([]);
+      await renderWithRouter(<HouseDetailPage houseCode="R5-001" />, {
+        path: "$",
+        initialEntry: "/houses/R5-001",
+      });
+      const openForm = await screen.findByRole("button", {
+        name: "บันทึกการกระทำผิด",
+      });
+      const openedAt = async () => {
+        await user.click(openForm);
+        const time = screen.getByLabelText<HTMLInputElement>(
+          "เวลา วันเวลาเกิดเหตุ",
+        ).value;
+        await user.click(screen.getByRole("button", { name: "ยกเลิก" }));
+        return time;
+      };
+      const first = await openedAt();
+
+      vi.setSystemTime(new Date("2026-12-30T03:00:00.000Z"));
+      const second = await openedAt();
+
+      expect(Number(second.slice(0, 2)) - Number(first.slice(0, 2))).toBe(2);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

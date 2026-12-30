@@ -183,4 +183,23 @@ describe("application routing", () => {
     expect(screen.queryByText("local.001")).not.toBeInTheDocument();
     await expectPath(router, "/login");
   });
+
+  it.each([
+    ["/", "ภาพรวม"],
+    ["/houses", "รายชื่อบ้าน"],
+    ["/houses/R5-164", "บ้าน R5-164"],
+    ["/houses/R5-999", "ไม่พบบ้าน"],
+    ["/violation-categories", "หมวดการกระทำผิด"],
+    ["/users", "ผู้ใช้งาน"],
+    ["/changelog", "มีอะไรใหม่"],
+    ["/no-such-page", "ไม่พบหน้านี้"],
+  ])("names the browser tab on %s", async (path, title) => {
+    vi.mocked(authApi.me).mockResolvedValue(makeAuthUser());
+
+    await renderApp(path);
+
+    await waitFor(() =>
+      expect(document.title).toBe(`${title} | SPK R5 Parking Log`),
+    );
+  });
 });

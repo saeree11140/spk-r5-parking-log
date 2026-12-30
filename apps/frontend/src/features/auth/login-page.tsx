@@ -6,6 +6,9 @@ import { useForm } from "react-hook-form";
 
 import { AppVersion } from "@/components/layout/app-version";
 import { Button } from "@/components/ui/button";
+import { FormField } from "@/components/ui/form-field";
+import { PasswordInput } from "@/components/ui/password-input";
+import { usePageTitle } from "@/lib/use-page-title";
 import { ApiError } from "@/lib/api/api-error";
 import { authApi } from "@/lib/api/auth-api";
 import {
@@ -17,6 +20,7 @@ import { queryKeys } from "@/lib/query/keys";
 import { useAuthStore } from "@/stores/auth-store";
 
 export function LoginPage() {
+  usePageTitle("เข้าสู่ระบบ");
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const setAuthenticated = useAuthStore((state) => state.setAuthenticated);
@@ -54,7 +58,7 @@ export function LoginPage() {
         </div>
         <div>
           <p className="eyebrow">ระบบงานนิติบุคคล</p>
-          <h1 id="login-heading">บันทึกชัด ติดตามค่าปรับได้ทุกหลัง</h1>
+          <h2 id="login-heading">บันทึกชัด ติดตามค่าปรับได้ทุกหลัง</h2>
           <p>
             พื้นที่สำหรับเจ้าหน้าที่หมู่บ้าน SPK R5 เพื่อดูประวัติการกระทำผิด
             และสถานะค่าปรับ
@@ -66,39 +70,38 @@ export function LoginPage() {
         <div className="auth-card">
           <ShieldCheck aria-hidden="true" className="auth-card-icon" />
           <p className="eyebrow">สำหรับเจ้าหน้าที่</p>
-          <h2>เข้าสู่ระบบ</h2>
+          <h1>เข้าสู่ระบบ</h1>
           <p className="auth-card-copy">ใช้บัญชีที่ผู้ดูแลระบบสร้างให้</p>
 
           <form
             className="form-stack auth-form"
             onSubmit={form.handleSubmit((values) => mutation.mutate(values))}
           >
-            <label className="form-field">
-              <span>ชื่อผู้ใช้</span>
-              <input
-                autoComplete="username"
-                autoFocus
-                {...form.register("username")}
-              />
-              {form.formState.errors.username ? (
-                <small className="field-error">
-                  {form.formState.errors.username.message}
-                </small>
-              ) : null}
-            </label>
-            <label className="form-field">
-              <span>รหัสผ่าน</span>
-              <input
-                autoComplete="current-password"
-                type="password"
-                {...form.register("password")}
-              />
-              {form.formState.errors.password ? (
-                <small className="field-error">
-                  {form.formState.errors.password.message}
-                </small>
-              ) : null}
-            </label>
+            <FormField
+              error={form.formState.errors.username?.message}
+              label="ชื่อผู้ใช้"
+            >
+              {(control) => (
+                <input
+                  {...control}
+                  autoComplete="username"
+                  autoFocus
+                  {...form.register("username")}
+                />
+              )}
+            </FormField>
+            <FormField
+              error={form.formState.errors.password?.message}
+              label="รหัสผ่าน"
+            >
+              {(control) => (
+                <PasswordInput
+                  {...control}
+                  autoComplete="current-password"
+                  {...form.register("password")}
+                />
+              )}
+            </FormField>
             {mutation.isError ? (
               <p className="form-error" role="alert">
                 {mutation.error instanceof ApiError &&

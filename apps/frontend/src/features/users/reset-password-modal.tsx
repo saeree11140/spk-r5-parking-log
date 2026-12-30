@@ -16,10 +16,12 @@ import { TemporaryPasswordField } from "./temporary-password-field";
 
 export function ResetPasswordModal({
   onClose,
+  onSaved,
   open,
   target,
 }: {
   onClose: () => void;
+  onSaved: (message: string) => void;
   open: boolean;
   target: UserSummary | null;
 }) {
@@ -31,9 +33,10 @@ export function ResetPasswordModal({
   const mutation = useMutation({
     mutationFn: (values: ResetPasswordFormValues) =>
       usersApi.resetPassword(target?.id ?? "", values),
-    onSuccess: async () => {
+    onSuccess: async (saved) => {
       await queryClient.invalidateQueries({ queryKey: userKeys.all });
       form.reset();
+      onSaved(`ตั้งรหัสผ่านชั่วคราวให้ ${saved.username} แล้ว`);
       onClose();
     },
   });
@@ -47,6 +50,7 @@ export function ResetPasswordModal({
 
   return (
     <Modal
+      dirty={form.formState.isDirty}
       footer={
         <>
           <Button disabled={mutation.isPending} onClick={close}>

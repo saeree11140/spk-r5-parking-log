@@ -13,6 +13,7 @@ import {
 import { Modal } from "@/components/ui/modal";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { parkingApi } from "@/lib/api/parking-api";
+import { usePageTitle } from "@/lib/use-page-title";
 import { invalidateViolationCategoryQueries } from "@/lib/query/keys";
 import { useViolationCategoriesQuery } from "@/lib/query/use-violation-categories";
 
@@ -24,6 +25,7 @@ interface NameDialog {
 }
 
 export function ViolationCategoriesPage() {
+  usePageTitle("หมวดการกระทำผิด");
   const queryClient = useQueryClient();
   const [nameDialog, setNameDialog] = useState<NameDialog>({
     open: false,
@@ -133,7 +135,7 @@ export function ViolationCategoriesPage() {
                         {category.isActive ? "ใช้งาน" : "ปิดใช้งาน"}
                       </StatusBadge>
                     </td>
-                    <td>
+                    <td className="cell-actions">
                       <div className="row-actions">
                         <Button
                           aria-label={`เปลี่ยนชื่อ ${category.name}`}

@@ -21,6 +21,7 @@ import { CreateViolationModal } from "@/features/violations/create-violation-mod
 import { EditViolationModal } from "@/features/violations/edit-violation-modal";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { parkingApi } from "@/lib/api/parking-api";
+import { usePageTitle } from "@/lib/use-page-title";
 import { queryKeys } from "@/lib/query/keys";
 
 import { CycleHistory } from "./cycle-history";
@@ -39,6 +40,7 @@ type ActiveDialog =
   | null;
 
 export function HouseDetailPage({ houseCode }: { houseCode: string }) {
+  usePageTitle(`บ้าน ${houseCode}`);
   const [activeDialog, setActiveDialog] = useState<ActiveDialog>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const houseQuery = useQuery({
@@ -152,12 +154,16 @@ export function HouseDetailPage({ houseCode }: { houseCode: string }) {
           }}
         />
       )}
-      <CreateViolationModal
-        houseCode={houseCode}
-        onClose={() => setActiveDialog(null)}
-        onSuccess={setSuccessMessage}
-        open={activeDialog?.type === "create"}
-      />
+      {/* Mounted per use like the others: the form takes its default time when
+          it mounts, and a page left open would offer an old one. */}
+      {activeDialog?.type === "create" ? (
+        <CreateViolationModal
+          houseCode={houseCode}
+          onClose={() => setActiveDialog(null)}
+          onSuccess={setSuccessMessage}
+          open
+        />
+      ) : null}
       {activeDialog?.type === "cancel" ? (
         <CancelViolationModal
           houseCode={houseCode}

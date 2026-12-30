@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState, ErrorState } from "@/components/ui/feedback";
 import { parkingApi } from "@/lib/api/parking-api";
 import { queryKeys } from "@/lib/query/keys";
+import { usePageTitle } from "@/lib/use-page-title";
 import { useDashboardStore } from "@/stores/dashboard-store";
 
 import { CategoryFilterSelect } from "./category-filter-select";
@@ -15,6 +16,7 @@ import {
 } from "./dashboard-summary";
 
 export function DashboardPage() {
+  usePageTitle("ภาพรวม");
   const categoryFilter = useDashboardStore((state) => state.categoryFilter);
   const housesQuery = useQuery({
     queryFn: parkingApi.getHouses,

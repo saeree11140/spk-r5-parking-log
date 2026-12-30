@@ -182,4 +182,17 @@ describe("filterHouses", () => {
       "R5-003",
     ]);
   });
+
+  it.each(["r5001", "R5 001", "R5-001", " 001 "])(
+    "finds R5-001 when typed as %j",
+    (query) => {
+      expect(
+        filterHouses(houses, query, "ALL").map((house) => house.code),
+      ).toEqual(["R5-001"]);
+    },
+  );
+
+  it("does not match digits across the dash of a house code", () => {
+    expect(filterHouses(houses, "50", "ALL")).toEqual([]);
+  });
 });

@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -49,5 +49,17 @@ describe("LoginPage", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "บัญชีถูกล็อกชั่วคราว กรุณาลองใหม่ภายหลังหรือติดต่อผู้ดูแลระบบ",
     );
+  });
+
+  it("ties each error to its field without changing the field's name", async () => {
+    const user = userEvent.setup();
+    await renderWithRouter(<LoginPage />, { path: "/login" });
+
+    await user.click(screen.getByRole("button", { name: "เข้าสู่ระบบ" }));
+
+    const username = await screen.findByRole("textbox", { name: "ชื่อผู้ใช้" });
+    await waitFor(() => expect(username).toBeInvalid());
+    expect(username).toHaveAccessibleDescription(/.+/);
+    expect(screen.getByLabelText("รหัสผ่าน")).toBeInvalid();
   });
 });
