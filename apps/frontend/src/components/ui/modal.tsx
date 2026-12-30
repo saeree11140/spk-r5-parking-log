@@ -4,6 +4,7 @@ import {
   useEffectEvent,
   useId,
   useRef,
+  useState,
   type MouseEvent,
   type ReactNode,
   type RefObject,
@@ -11,12 +12,13 @@ import {
 
 import { Button } from "./button";
 
-interface ModalProps {
+interface ModalDialogProps {
   children: ReactNode;
+  /** Unsaved input: Escape, the backdrop and × ask before throwing it away. */
+  dirty?: boolean;
   footer?: ReactNode;
   initialFocus?: string;
   onClose: () => void;
-  open: boolean;
   pending?: boolean;
   returnFocusRef?: RefObject<HTMLElement | null>;
   title: string;
@@ -32,27 +34,55 @@ const FOCUSABLE_SELECTOR = [
 ].join(",");
 
 export function Modal({
+  open,
+  ...dialog
+}: ModalDialogProps & { open: boolean }) {
+  return open ? <ModalDialog {...dialog} /> : null;
+}
+
+function ModalDialog({
   children,
+  dirty = false,
   footer,
   initialFocus,
   onClose,
-  open,
   pending = false,
   returnFocusRef,
   title,
-}: ModalProps) {
+}: ModalDialogProps) {
   const titleId = useId();
+  const backdropRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const focusBeforeAskingRef = useRef<Element | null>(null);
+  const [closeRequested, setCloseRequested] = useState(false);
+  const askingToDiscard = closeRequested && dirty;
+
+  function requestClose() {
+    if (pending || askingToDiscard) return;
+    if (!dirty) {
+      onClose();
+      return;
+    }
+    focusBeforeAskingRef.current = document.activeElement;
+    setCloseRequested(true);
+  }
+
+  function keepEditing() {
+    setCloseRequested(false);
+    if (focusBeforeAskingRef.current instanceof HTMLElement) {
+      focusBeforeAskingRef.current.focus();
+    }
+  }
+
   // Callers pass a new `onClose` on every render. Reading it through an
   // effect event keeps it out of the effect below, which would otherwise run
   // again and pull focus back to `initialFocus` while the user is typing.
-  const closeWithEscape = useEffectEvent(() => {
-    if (!pending) onClose();
+  const handleEscape = useEffectEvent(() => {
+    if (askingToDiscard) keepEditing();
+    else requestClose();
   });
 
   useEffect(() => {
-    if (!open) return;
-
     const panel = panelRef.current;
     const returnFocusElement =
       returnFocusRef?.current ??
@@ -76,7 +106,7 @@ export function Modal({
       if (!focusLost && !panel.contains(event.target)) return;
 
       if (event.key === "Escape") {
-        closeWithEscape();
+        handleEscape();
         return;
       }
 
@@ -109,16 +139,56 @@ export function Modal({
       document.removeEventListener("keydown", handleKeyDown);
       returnFocusElement?.focus();
     };
-  }, [initialFocus, open, returnFocusRef]);
+  }, [initialFocus, returnFocusRef]);
 
-  if (!open) return null;
+  // A phone's keyboard covers the page without resizing it. Fit the dialog
+  // into what is still visible so its buttons stay above the keyboard.
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    const backdrop = backdropRef.current;
+    if (!viewport || !backdrop) return;
+    const { style } = backdrop;
 
-  function handleBackdropClick(event: MouseEvent<HTMLDivElement>) {
-    if (event.target === event.currentTarget && !pending) onClose();
+    function fit() {
+      // Pinch zoom also shrinks the visual viewport; leave the layout alone.
+      const zoomed = viewport!.scale > 1.01;
+      const top = zoomed ? 0 : viewport!.offsetTop;
+      const covered = zoomed
+        ? 0
+        : document.documentElement.clientHeight - top - viewport!.height;
+      style.top = `${top}px`;
+      style.bottom = `${Math.max(0, covered)}px`;
+    }
+
+    function handleResize() {
+      fit();
+      if (panelRef.current?.contains(document.activeElement)) {
+        document.activeElement?.scrollIntoView({ block: "nearest" });
+      }
+    }
+
+    fit();
+    viewport.addEventListener("resize", handleResize);
+    viewport.addEventListener("scroll", fit);
+    return () => {
+      viewport.removeEventListener("resize", handleResize);
+      viewport.removeEventListener("scroll", fit);
+    };
+  }, []);
+
+  function handleBackdropMouseDown(event: MouseEvent<HTMLDivElement>) {
+    if (event.target !== event.currentTarget) return;
+    // Keeps focus in the dialog when it stays open.
+    event.preventDefault();
+    requestClose();
   }
 
   return (
-    <div className="modal-backdrop" onMouseDown={handleBackdropClick}>
+    <div
+      ref={backdropRef}
+      className="modal-backdrop"
+      onMouseDown={handleBackdropMouseDown}
+    >
       <div
         ref={panelRef}
         aria-labelledby={titleId}
@@ -133,12 +203,28 @@ export function Modal({
             aria-label="ปิด"
             disabled={pending}
             icon={X}
-            onClick={onClose}
+            onClick={requestClose}
             variant="ghost"
           />
         </header>
         <div className="modal-content">{children}</div>
-        {footer ? <footer className="modal-footer">{footer}</footer> : null}
+        {askingToDiscard ? (
+          <footer className="modal-footer modal-footer--discard" key="discard">
+            <p role="alert">
+              ยังไม่ได้บันทึก ถ้าปิดตอนนี้ข้อมูลที่กรอกไว้จะหาย
+            </p>
+            <Button autoFocus onClick={keepEditing}>
+              กรอกต่อ
+            </Button>
+            <Button onClick={onClose} variant="danger">
+              ปิดโดยไม่บันทึก
+            </Button>
+          </footer>
+        ) : footer ? (
+          <footer className="modal-footer" key="actions">
+            {footer}
+          </footer>
+        ) : null}
       </div>
     </div>
   );

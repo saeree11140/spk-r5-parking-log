@@ -85,7 +85,9 @@ export function AppShell({ children }: { children: ReactNode }) {
               <Link
                 key={href}
                 aria-current={active ? "page" : undefined}
+                aria-label={collapsed ? label : undefined}
                 className={active ? "nav-link nav-link--active" : "nav-link"}
+                title={collapsed ? label : undefined}
                 to={href}
               >
                 <Icon aria-hidden="true" size={20} />
@@ -109,6 +111,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           disabled={logout.isPending}
           icon={LogOut}
           onClick={() => logout.mutate()}
+          title={collapsed ? "ออกจากระบบ" : undefined}
           variant="ghost"
         >
           <span>{logout.isPending ? "กำลังออก..." : "ออกจากระบบ"}</span>
@@ -123,6 +126,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           className="sidebar-toggle"
           icon={collapsed ? PanelLeftOpen : PanelLeftClose}
           onClick={toggleSidebar}
+          title={collapsed ? "ขยายเมนู" : undefined}
           variant="ghost"
         >
           <span>{collapsed ? "" : "ย่อเมนู"}</span>
@@ -166,7 +170,13 @@ export function AppShell({ children }: { children: ReactNode }) {
           );
         })}
       </nav>
-      <main className="app-content">{children}</main>
+      <main className="app-content">
+        {children}
+        {/* Where the sidebar's version link is out of sight. */}
+        <div className="content-version">
+          <AppVersion linkToChangelog />
+        </div>
+      </main>
     </div>
   );
 }

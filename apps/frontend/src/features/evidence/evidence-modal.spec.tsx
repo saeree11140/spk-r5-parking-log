@@ -98,7 +98,7 @@ describe("EvidenceModal", () => {
     renderModal();
 
     await user.upload(
-      await screen.findByLabelText("รูปหลักฐาน (ไม่บังคับ)"),
+      await screen.findByLabelText("เพิ่มรูปหลักฐาน"),
       new File(["a"], "a.jpg", { type: "image/jpeg" }),
     );
     await user.click(screen.getByRole("button", { name: "อัปโหลดรูป" }));

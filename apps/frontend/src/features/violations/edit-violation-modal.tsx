@@ -84,6 +84,7 @@ export function EditViolationModal({
 
   return (
     <Modal
+      dirty={form.formState.isDirty}
       footer={
         <>
           <Button disabled={mutation.isPending} onClick={close}>

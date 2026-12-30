@@ -36,4 +36,36 @@ describe("dashboard store", () => {
       sidebarCollapsed: false,
     });
   });
+
+  it("clears the filters but leaves the sidebar alone", () => {
+    const store = useDashboardStore.getState();
+    store.setSearchQuery("164");
+    store.setHouseFilter("INACTIVE");
+    store.setCategoryFilter("category-pet");
+    store.toggleSidebar();
+
+    store.clearFilters();
+
+    expect(useDashboardStore.getState()).toMatchObject({
+      categoryFilter: "ALL",
+      houseFilter: "ALL",
+      searchQuery: "",
+      sidebarCollapsed: true,
+    });
+  });
+
+  it("restores the view after a reload", async () => {
+    useDashboardStore.getState().setSearchQuery("164");
+    useDashboardStore.getState().toggleSidebar();
+    const saved = sessionStorage.getItem("spk-r5-dashboard")!;
+    useDashboardStore.getState().resetDashboard();
+
+    sessionStorage.setItem("spk-r5-dashboard", saved);
+    await useDashboardStore.persist.rehydrate();
+
+    expect(useDashboardStore.getState()).toMatchObject({
+      searchQuery: "164",
+      sidebarCollapsed: true,
+    });
+  });
 });

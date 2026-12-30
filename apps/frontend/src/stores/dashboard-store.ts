@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { createJSONStorage, persist } from "zustand/middleware";
 
 export type HouseFilter =
   | "ALL"
@@ -17,6 +18,7 @@ interface DashboardState {
   houseFilter: HouseFilter;
   searchQuery: string;
   sidebarCollapsed: boolean;
+  clearFilters: () => void;
   resetDashboard: () => void;
   setCategoryFilter: (filter: CategoryFilter) => void;
   setHouseFilter: (filter: HouseFilter) => void;
@@ -24,19 +26,30 @@ interface DashboardState {
   toggleSidebar: () => void;
 }
 
-const initialState = {
+const noFilters = {
   categoryFilter: ALL_CATEGORIES,
   houseFilter: "ALL" as const,
   searchQuery: "",
-  sidebarCollapsed: false,
 };
+const initialState = { ...noFilters, sidebarCollapsed: false };
 
-export const useDashboardStore = create<DashboardState>((set) => ({
-  ...initialState,
-  resetDashboard: () => set(initialState),
-  setCategoryFilter: (categoryFilter) => set({ categoryFilter }),
-  setHouseFilter: (houseFilter) => set({ houseFilter }),
-  setSearchQuery: (searchQuery) => set({ searchQuery }),
-  toggleSidebar: () =>
-    set((state) => ({ sidebarCollapsed: !state.sidebarCollapsed })),
-}));
+// Session storage: a reload keeps the view, a new tab starts with every
+// house showing.
+export const useDashboardStore = create<DashboardState>()(
+  persist(
+    (set) => ({
+      ...initialState,
+      clearFilters: () => set(noFilters),
+      resetDashboard: () => set(initialState),
+      setCategoryFilter: (categoryFilter) => set({ categoryFilter }),
+      setHouseFilter: (houseFilter) => set({ houseFilter }),
+      setSearchQuery: (searchQuery) => set({ searchQuery }),
+      toggleSidebar: () =>
+        set((state) => ({ sidebarCollapsed: !state.sidebarCollapsed })),
+    }),
+    {
+      name: "spk-r5-dashboard",
+      storage: createJSONStorage(() => sessionStorage),
+    },
+  ),
+);

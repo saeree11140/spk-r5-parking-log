@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
+import { FormField } from "@/components/ui/form-field";
 import { Modal } from "@/components/ui/modal";
 import { usersApi } from "@/lib/api/users-api";
 import {
@@ -17,9 +18,11 @@ import { TemporaryPasswordField } from "./temporary-password-field";
 
 export function CreateUserModal({
   onClose,
+  onSaved,
   open,
 }: {
   onClose: () => void;
+  onSaved: (message: string) => void;
   open: boolean;
 }) {
   const queryClient = useQueryClient();
@@ -34,9 +37,10 @@ export function CreateUserModal({
   });
   const mutation = useMutation({
     mutationFn: usersApi.create,
-    onSuccess: async () => {
+    onSuccess: async (created) => {
       await queryClient.invalidateQueries({ queryKey: userKeys.all });
       form.reset();
+      onSaved(`สร้างผู้ใช้ ${created.username} แล้ว`);
       onClose();
     },
   });
@@ -50,6 +54,7 @@ export function CreateUserModal({
 
   return (
     <Modal
+      dirty={form.formState.isDirty}
       footer={
         <>
           <Button disabled={mutation.isPending} onClick={close}>
@@ -76,24 +81,30 @@ export function CreateUserModal({
         id="create-user-form"
         onSubmit={form.handleSubmit((values) => mutation.mutate(values))}
       >
-        <label className="form-field">
-          <span>ชื่อผู้ใช้</span>
-          <input autoComplete="off" {...form.register("username")} />
-          {form.formState.errors.username ? (
-            <small className="field-error">
-              {form.formState.errors.username.message}
-            </small>
-          ) : null}
-        </label>
-        <label className="form-field">
-          <span>ชื่อที่แสดง</span>
-          <input autoComplete="name" {...form.register("displayName")} />
-          {form.formState.errors.displayName ? (
-            <small className="field-error">
-              {form.formState.errors.displayName.message}
-            </small>
-          ) : null}
-        </label>
+        <FormField
+          error={form.formState.errors.username?.message}
+          label="ชื่อผู้ใช้"
+        >
+          {(control) => (
+            <input
+              {...control}
+              autoComplete="off"
+              {...form.register("username")}
+            />
+          )}
+        </FormField>
+        <FormField
+          error={form.formState.errors.displayName?.message}
+          label="ชื่อที่แสดง"
+        >
+          {(control) => (
+            <input
+              {...control}
+              autoComplete="name"
+              {...form.register("displayName")}
+            />
+          )}
+        </FormField>
         <label className="select-field">
           <span>สิทธิ์</span>
           <select {...form.register("role")}>

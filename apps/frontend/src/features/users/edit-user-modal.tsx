@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
+import { FormField } from "@/components/ui/form-field";
 import { Modal } from "@/components/ui/modal";
 import { usersApi } from "@/lib/api/users-api";
 import {
@@ -16,10 +17,12 @@ import { roleLabels } from "@/lib/role-labels";
 
 export function EditUserModal({
   onClose,
+  onSaved,
   open,
   target,
 }: {
   onClose: () => void;
+  onSaved: (message: string) => void;
   open: boolean;
   target: UserSummary | null;
 }) {
@@ -36,8 +39,9 @@ export function EditUserModal({
   const mutation = useMutation({
     mutationFn: (values: EditUserFormValues) =>
       usersApi.update(target?.id ?? "", values),
-    onSuccess: async () => {
+    onSuccess: async (saved) => {
       await queryClient.invalidateQueries({ queryKey: userKeys.all });
+      onSaved(`แก้ไขผู้ใช้ ${saved.username} แล้ว`);
       onClose();
     },
   });
@@ -50,6 +54,7 @@ export function EditUserModal({
 
   return (
     <Modal
+      dirty={form.formState.isDirty}
       footer={
         <>
           <Button disabled={mutation.isPending} onClick={close}>
@@ -76,15 +81,14 @@ export function EditUserModal({
         id="edit-user-form"
         onSubmit={form.handleSubmit((values) => mutation.mutate(values))}
       >
-        <label className="form-field">
-          <span>ชื่อที่แสดง</span>
-          <input {...form.register("displayName")} />
-          {form.formState.errors.displayName ? (
-            <small className="field-error">
-              {form.formState.errors.displayName.message}
-            </small>
-          ) : null}
-        </label>
+        <FormField
+          error={form.formState.errors.displayName?.message}
+          label="ชื่อที่แสดง"
+        >
+          {(control) => (
+            <input {...control} {...form.register("displayName")} />
+          )}
+        </FormField>
         <label className="select-field">
           <span>สิทธิ์</span>
           <select {...form.register("role")}>

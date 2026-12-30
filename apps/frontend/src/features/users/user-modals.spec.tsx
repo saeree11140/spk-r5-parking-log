@@ -49,6 +49,7 @@ function TargetHarness({
       </button>
       <TargetModal
         onClose={() => setTarget(null)}
+        onSaved={vi.fn()}
         open={target !== null}
         target={target}
       />
@@ -70,9 +71,12 @@ describe("user modals", () => {
       updatedAt: "2026-08-01T00:00:00.000Z",
     });
 
-    renderWithQueryClient(<CreateUserModal onClose={vi.fn()} open />, {
-      queryClient,
-    });
+    renderWithQueryClient(
+      <CreateUserModal onClose={vi.fn()} onSaved={vi.fn()} open />,
+      {
+        queryClient,
+      },
+    );
     await user.type(screen.getByLabelText("ชื่อผู้ใช้"), "staff.one");
     await user.type(screen.getByLabelText("ชื่อที่แสดง"), "เจ้าหน้าที่หนึ่ง");
     await user.type(
@@ -86,9 +90,9 @@ describe("user modals", () => {
     });
   });
 
-  it.each(["ยกเลิก", "ปิด"])(
+  it.each([["ยกเลิก"], ["ปิด", "ปิดโดยไม่บันทึก"]])(
     "does not carry a typed password to the next user after %s",
-    async (closeButton) => {
+    async (...closeButtons) => {
       const user = userEvent.setup();
       vi.mocked(usersApi.resetPassword).mockRejectedValue(
         new Error("Network down"),
@@ -104,7 +108,9 @@ describe("user modals", () => {
         screen.getByRole("button", { name: "ตั้งรหัสผ่านชั่วคราว" }),
       );
       expect(await screen.findByText("Network down")).toBeInTheDocument();
-      await user.click(screen.getByRole("button", { name: closeButton }));
+      for (const name of closeButtons) {
+        await user.click(screen.getByRole("button", { name }));
+      }
       await user.click(screen.getByRole("button", { name: "คนถัดไป" }));
 
       expect(screen.getByLabelText("รหัสผ่านชั่วคราว")).toHaveValue("");
@@ -130,6 +136,7 @@ describe("user modals", () => {
     renderWithQueryClient(
       <ResetPasswordModal
         onClose={vi.fn()}
+        onSaved={vi.fn()}
         open
         target={{
           ...makeAuthUser({ id: "user-2", username: "staff.one" }),
@@ -144,5 +151,17 @@ describe("user modals", () => {
       "type",
       "password",
     );
+  });
+
+  it("shows and hides the typed password on request", async () => {
+    const user = userEvent.setup();
+    renderWithQueryClient(<TargetHarness modal={ResetPasswordModal} />);
+    await user.click(screen.getByRole("button", { name: "คนแรก" }));
+    const input = screen.getByLabelText("รหัสผ่านชั่วคราว");
+
+    await user.click(screen.getByRole("button", { name: "แสดงรหัสผ่าน" }));
+    expect(input).toHaveAttribute("type", "text");
+    await user.click(screen.getByRole("button", { name: "ซ่อนรหัสผ่าน" }));
+    expect(input).toHaveAttribute("type", "password");
   });
 });

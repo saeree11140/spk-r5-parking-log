@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/feedback";
 import { Modal } from "@/components/ui/modal";
 import { usersApi } from "@/lib/api/users-api";
+import { usePageTitle } from "@/lib/use-page-title";
 import { userKeys } from "@/lib/query/keys";
 import { useAuthStore } from "@/stores/auth-store";
 
@@ -21,6 +22,7 @@ import { ResetPasswordModal } from "./reset-password-modal";
 import { UserTable } from "./user-table";
 
 export function UsersPage() {
+  usePageTitle("ผู้ใช้งาน");
   const queryClient = useQueryClient();
   const currentUser = useAuthStore((state) => state.user);
   const isAdmin = currentUser?.role === "ADMIN";
@@ -53,6 +55,11 @@ export function UsersPage() {
     </p>
   ) : null;
 
+  function openCreate() {
+    setNotice("");
+    setCreateOpen(true);
+  }
+
   function requestToggleActive(target: UserSummary) {
     if (toggleActive.isPending) return;
     setNotice("");
@@ -77,11 +84,7 @@ export function UsersPage() {
           <h1>ผู้ใช้งาน</h1>
           <p>สร้างบัญชี กำหนดสิทธิ์ และรีเซ็ตรหัสผ่านของเจ้าหน้าที่</p>
         </div>
-        <Button
-          icon={Plus}
-          onClick={() => setCreateOpen(true)}
-          variant="primary"
-        >
+        <Button icon={Plus} onClick={openCreate} variant="primary">
           สร้างผู้ใช้
         </Button>
       </header>
@@ -102,7 +105,7 @@ export function UsersPage() {
       ) : usersQuery.data.length === 0 ? (
         <EmptyState
           action={
-            <Button onClick={() => setCreateOpen(true)} variant="primary">
+            <Button onClick={openCreate} variant="primary">
               สร้างผู้ใช้คนแรก
             </Button>
           }
@@ -117,22 +120,34 @@ export function UsersPage() {
           </div>
           <UserTable
             currentUser={currentUser}
-            onEdit={setEditTarget}
-            onResetPassword={setResetTarget}
+            onEdit={(target) => {
+              setNotice("");
+              setEditTarget(target);
+            }}
+            onResetPassword={(target) => {
+              setNotice("");
+              setResetTarget(target);
+            }}
             onToggleActive={requestToggleActive}
             users={usersQuery.data}
           />
         </>
       )}
 
-      <CreateUserModal onClose={() => setCreateOpen(false)} open={createOpen} />
+      <CreateUserModal
+        onClose={() => setCreateOpen(false)}
+        onSaved={setNotice}
+        open={createOpen}
+      />
       <EditUserModal
         onClose={() => setEditTarget(null)}
+        onSaved={setNotice}
         open={editTarget !== null}
         target={editTarget}
       />
       <ResetPasswordModal
         onClose={() => setResetTarget(null)}
+        onSaved={setNotice}
         open={resetTarget !== null}
         target={resetTarget}
       />

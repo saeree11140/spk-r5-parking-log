@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
+import { FormField } from "@/components/ui/form-field";
 import { Modal } from "@/components/ui/modal";
 import { ApiError } from "@/lib/api/api-error";
 import { parkingApi } from "@/lib/api/parking-api";
@@ -72,6 +73,7 @@ export function CategoryNameModal({
 
   return (
     <Modal
+      dirty={form.formState.isDirty}
       footer={
         <>
           <Button disabled={mutation.isPending} onClick={close}>
@@ -98,15 +100,11 @@ export function CategoryNameModal({
         id="category-name-form"
         onSubmit={form.handleSubmit((values) => mutation.mutate(values))}
       >
-        <label className="form-field">
-          <span>ชื่อหมวด</span>
-          <input maxLength={101} {...form.register("name")} />
-          {form.formState.errors.name ? (
-            <small className="field-error">
-              {form.formState.errors.name.message}
-            </small>
-          ) : null}
-        </label>
+        <FormField error={form.formState.errors.name?.message} label="ชื่อหมวด">
+          {(control) => (
+            <input {...control} maxLength={101} {...form.register("name")} />
+          )}
+        </FormField>
         {mutation.isError ? (
           <p className="form-error" role="alert">
             {errorMessage(mutation.error)}

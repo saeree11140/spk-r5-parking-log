@@ -5,6 +5,9 @@ import { useNavigate } from "@tanstack/react-router";
 import { useForm } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
+import { FormField } from "@/components/ui/form-field";
+import { PasswordInput } from "@/components/ui/password-input";
+import { usePageTitle } from "@/lib/use-page-title";
 import { ApiError } from "@/lib/api/api-error";
 import { authApi } from "@/lib/api/auth-api";
 import {
@@ -15,6 +18,7 @@ import { queryKeys } from "@/lib/query/keys";
 import { useAuthStore } from "@/stores/auth-store";
 
 export function ChangePasswordPage() {
+  usePageTitle("เปลี่ยนรหัสผ่าน");
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const setAuthenticated = useAuthStore((state) => state.setAuthenticated);
@@ -51,46 +55,43 @@ export function ChangePasswordPage() {
           className="form-stack auth-form"
           onSubmit={form.handleSubmit((values) => mutation.mutate(values))}
         >
-          <label className="form-field">
-            <span>รหัสผ่านปัจจุบัน</span>
-            <input
-              autoComplete="current-password"
-              autoFocus
-              type="password"
-              {...form.register("currentPassword")}
-            />
-            {form.formState.errors.currentPassword ? (
-              <small className="field-error">
-                {form.formState.errors.currentPassword.message}
-              </small>
-            ) : null}
-          </label>
-          <label className="form-field">
-            <span>รหัสผ่านใหม่</span>
-            <input
-              autoComplete="new-password"
-              type="password"
-              {...form.register("newPassword")}
-            />
-            {form.formState.errors.newPassword ? (
-              <small className="field-error">
-                {form.formState.errors.newPassword.message}
-              </small>
-            ) : null}
-          </label>
-          <label className="form-field">
-            <span>ยืนยันรหัสผ่านใหม่</span>
-            <input
-              autoComplete="new-password"
-              type="password"
-              {...form.register("confirmPassword")}
-            />
-            {form.formState.errors.confirmPassword ? (
-              <small className="field-error">
-                {form.formState.errors.confirmPassword.message}
-              </small>
-            ) : null}
-          </label>
+          <FormField
+            error={form.formState.errors.currentPassword?.message}
+            label="รหัสผ่านปัจจุบัน"
+          >
+            {(control) => (
+              <PasswordInput
+                {...control}
+                autoComplete="current-password"
+                autoFocus
+                {...form.register("currentPassword")}
+              />
+            )}
+          </FormField>
+          <FormField
+            error={form.formState.errors.newPassword?.message}
+            label="รหัสผ่านใหม่"
+          >
+            {(control) => (
+              <PasswordInput
+                {...control}
+                autoComplete="new-password"
+                {...form.register("newPassword")}
+              />
+            )}
+          </FormField>
+          <FormField
+            error={form.formState.errors.confirmPassword?.message}
+            label="ยืนยันรหัสผ่านใหม่"
+          >
+            {(control) => (
+              <PasswordInput
+                {...control}
+                autoComplete="new-password"
+                {...form.register("confirmPassword")}
+              />
+            )}
+          </FormField>
           {mutation.isError ? (
             <p className="form-error" role="alert">
               {mutation.error instanceof ApiError &&

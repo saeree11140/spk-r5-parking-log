@@ -106,6 +106,7 @@ export function CreateViolationModal({
 
   return (
     <Modal
+      dirty={form.formState.isDirty || photos.length > 0}
       footer={
         <>
           <Button disabled={mutation.isPending} onClick={close}>
@@ -139,6 +140,7 @@ export function CreateViolationModal({
           category={{ kind: "select", options: activeCategories }}
         />
         <PhotoPicker
+          label="รูปหลักฐาน (ไม่บังคับ)"
           disabled={mutation.isPending}
           files={photos}
           onChange={setPhotos}

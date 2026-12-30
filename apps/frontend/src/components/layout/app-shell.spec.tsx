@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { authApi } from "@/lib/api/auth-api";
 import { useAuthStore } from "@/stores/auth-store";
+import { useDashboardStore } from "@/stores/dashboard-store";
 import { makeAuthUser } from "@/test/fixtures";
 import { renderWithRouter } from "@/test/render";
 
@@ -13,6 +14,7 @@ describe("AppShell", () => {
   afterEach(() => {
     vi.restoreAllMocks();
     useAuthStore.getState().setChecking();
+    useDashboardStore.getState().resetDashboard();
   });
 
   it("shows identity and user management only to admins", async () => {
@@ -142,5 +144,34 @@ describe("AppShell", () => {
     expect(
       within(bar).getByRole("link", { name: "รายชื่อบ้าน" }),
     ).toHaveAttribute("aria-current", "page");
+  });
+
+  it("still names every menu item when the sidebar is collapsed", async () => {
+    useAuthStore.setState({ status: "authenticated", user: makeAuthUser() });
+    useDashboardStore.setState({ sidebarCollapsed: true });
+
+    await renderWithRouter(<AppShell>content</AppShell>, { path: "$" });
+
+    const menu = screen.getByRole("navigation", { name: "เมนูหลัก" });
+    expect(
+      within(menu)
+        .getAllByRole("link")
+        .map((link) => [link.getAttribute("aria-label"), link.title]),
+    ).toEqual([
+      ["ภาพรวม", "ภาพรวม"],
+      ["รายชื่อบ้าน", "รายชื่อบ้าน"],
+      ["หมวดการกระทำผิด", "หมวดการกระทำผิด"],
+      ["ผู้ใช้งาน", "ผู้ใช้งาน"],
+    ]);
+  });
+
+  it("links to the changelog outside the sidebar for phones", async () => {
+    useAuthStore.setState({ status: "authenticated", user: makeAuthUser() });
+
+    await renderWithRouter(<AppShell>content</AppShell>, { path: "$" });
+
+    expect(
+      within(screen.getByRole("main")).getByRole("link", { name: /เวอร์ชัน/ }),
+    ).toHaveAttribute("href", "/changelog");
   });
 });

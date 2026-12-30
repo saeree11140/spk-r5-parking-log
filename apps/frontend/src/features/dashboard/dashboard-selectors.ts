@@ -87,6 +87,10 @@ function matchesFilter(
   }
 }
 
+function compactCode(value: string): string {
+  return value.replace(/[\s-]/g, "");
+}
+
 export function filterHouses(
   houses: HouseSummary[],
   searchQuery: string,
@@ -94,12 +98,17 @@ export function filterHouses(
   categoryFilter: CategoryFilter = ALL_CATEGORIES,
 ): HouseSummary[] {
   const normalizedSearch = searchQuery.trim().toLocaleLowerCase("th");
+  const compactSearch = compactCode(normalizedSearch);
 
   return houses
     .filter((house) => {
       const matchesSearch =
         normalizedSearch.length === 0 ||
         house.code.toLocaleLowerCase("th").includes(normalizedSearch) ||
+        // "r5001" and "R5 001" find R5-001. Only from the start of the code,
+        // or "50" would match the 5 of every R5-0xx.
+        (compactSearch.length > 0 &&
+          compactCode(house.code.toLowerCase()).startsWith(compactSearch)) ||
         (house.actualHouseNumber ?? "")
           .toLocaleLowerCase("th")
           .includes(normalizedSearch);

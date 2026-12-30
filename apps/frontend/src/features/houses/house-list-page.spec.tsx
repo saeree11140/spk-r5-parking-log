@@ -161,4 +161,24 @@ describe("HouseListPage", () => {
 
     expect(await screen.findByText("฿500")).toBeInTheDocument();
   });
+
+  it("clears every filter from the empty result", async () => {
+    const user = userEvent.setup();
+    vi.spyOn(parkingApi, "getHouses").mockResolvedValue(houses);
+    await renderWithRouter(<HouseListPage />, {
+      path: "$",
+      initialEntry: "/houses",
+    });
+    await user.type(
+      await screen.findByRole("searchbox", { name: "ค้นหาบ้าน" }),
+      "ไม่มีบ้านนี้",
+    );
+
+    await user.click(screen.getByRole("button", { name: "ล้างตัวกรอง" }));
+
+    expect(screen.getByText("R5-001")).toBeInTheDocument();
+    expect(screen.getByRole("searchbox", { name: "ค้นหาบ้าน" })).toHaveValue(
+      "",
+    );
+  });
 });

@@ -52,7 +52,7 @@ export function HouseSummary({
             className="house-summary-category"
             key={cycle.id}
           >
-            <h3>{cycle.category.name}</h3>
+            <h2>{cycle.category.name}</h2>
             <SummaryCards cycle={cycle} />
           </section>
         ))

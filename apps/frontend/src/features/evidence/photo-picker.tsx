@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 interface PhotoPickerProps {
   disabled?: boolean;
   files: File[];
+  label: string;
   onChange: (files: File[]) => void;
   /** How many more photos this violation can take. */
   remaining: number;
@@ -15,6 +16,7 @@ interface PhotoPickerProps {
 export function PhotoPicker({
   disabled = false,
   files,
+  label,
   onChange,
   remaining,
 }: PhotoPickerProps) {
@@ -33,7 +35,7 @@ export function PhotoPicker({
   return (
     <div className="photo-picker">
       <div className="photo-picker-header">
-        <label htmlFor={inputId}>รูปหลักฐาน (ไม่บังคับ)</label>
+        <label htmlFor={inputId}>{label}</label>
         {remaining > 1 ? (
           <small>เหลือได้อีก {Math.max(slotsLeft, 0)} รูป</small>
         ) : null}
