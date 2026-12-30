@@ -123,6 +123,38 @@ describe("application routing", () => {
     },
   );
 
+  it("shows a Thai not-found page with the menu for an unknown URL", async () => {
+    vi.mocked(authApi.me).mockResolvedValue(makeAuthUser());
+
+    await renderApp("/no-such-page");
+
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "ไม่พบหน้านี้" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "กลับหน้าภาพรวม" }),
+    ).toHaveAttribute("href", "/");
+    expect(
+      screen.getByRole("navigation", { name: "เมนูหลัก" }),
+    ).toBeInTheDocument();
+    expect(screen.getAllByRole("main")).toHaveLength(1);
+  });
+
+  it("offers a signed-out visitor login instead of the menu on an unknown URL", async () => {
+    vi.mocked(authApi.me).mockRejectedValue(signedOut());
+
+    await renderApp("/no-such-page");
+
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "ไม่พบหน้านี้" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "ไปหน้าเข้าสู่ระบบ" }),
+    ).toHaveAttribute("href", "/login");
+    expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
+    expect(screen.getAllByRole("main")).toHaveLength(1);
+  });
+
   it("opens a house that exists", async () => {
     vi.mocked(authApi.me).mockResolvedValue(makeAuthUser());
 

@@ -1,6 +1,7 @@
 import { X } from "lucide-react";
 import {
   useEffect,
+  useEffectEvent,
   useId,
   useRef,
   type MouseEvent,
@@ -42,6 +43,12 @@ export function Modal({
 }: ModalProps) {
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
+  // Callers pass a new `onClose` on every render. Reading it through an
+  // effect event keeps it out of the effect below, which would otherwise run
+  // again and pull focus back to `initialFocus` while the user is typing.
+  const closeWithEscape = useEffectEvent(() => {
+    if (!pending) onClose();
+  });
 
   useEffect(() => {
     if (!open) return;
@@ -62,16 +69,14 @@ export function Modal({
     firstFocusable?.focus();
 
     function handleKeyDown(event: KeyboardEvent) {
-      if (
-        !panel ||
-        !(event.target instanceof Node) ||
-        !panel.contains(event.target)
-      ) {
-        return;
-      }
+      if (!panel || !(event.target instanceof Node)) return;
+      // Focus falls back to <body> when the focused control is removed or
+      // disabled; the dialog still owns the keyboard then.
+      const focusLost = event.target === document.body;
+      if (!focusLost && !panel.contains(event.target)) return;
 
       if (event.key === "Escape") {
-        if (!pending) onClose();
+        closeWithEscape();
         return;
       }
 
@@ -87,10 +92,13 @@ export function Modal({
 
       const first = focusable[0];
       const last = focusable.at(-1);
-      if (event.shiftKey && document.activeElement === first) {
+      if (event.shiftKey && (focusLost || document.activeElement === first)) {
         event.preventDefault();
         last?.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
+      } else if (
+        !event.shiftKey &&
+        (focusLost || document.activeElement === last)
+      ) {
         event.preventDefault();
         first.focus();
       }
@@ -101,7 +109,7 @@ export function Modal({
       document.removeEventListener("keydown", handleKeyDown);
       returnFocusElement?.focus();
     };
-  }, [initialFocus, onClose, open, pending, returnFocusRef]);
+  }, [initialFocus, open, returnFocusRef]);
 
   if (!open) return null;
 

@@ -38,11 +38,18 @@ export function ResetPasswordModal({
     },
   });
 
+  function close() {
+    if (mutation.isPending) return;
+    mutation.reset();
+    form.reset();
+    onClose();
+  }
+
   return (
     <Modal
       footer={
         <>
-          <Button disabled={mutation.isPending} onClick={onClose}>
+          <Button disabled={mutation.isPending} onClick={close}>
             ยกเลิก
           </Button>
           <Button
@@ -56,7 +63,7 @@ export function ResetPasswordModal({
         </>
       }
       initialFocus='input[name="temporaryPassword"]'
-      onClose={onClose}
+      onClose={close}
       open={open}
       pending={mutation.isPending}
       title={`รีเซ็ตรหัสผ่าน — ${target?.username ?? ""}`}
