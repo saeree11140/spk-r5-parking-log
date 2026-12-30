@@ -42,11 +42,17 @@ export function EditUserModal({
     },
   });
 
+  function close() {
+    if (mutation.isPending) return;
+    mutation.reset();
+    onClose();
+  }
+
   return (
     <Modal
       footer={
         <>
-          <Button disabled={mutation.isPending} onClick={onClose}>
+          <Button disabled={mutation.isPending} onClick={close}>
             ยกเลิก
           </Button>
           <Button
@@ -60,7 +66,7 @@ export function EditUserModal({
         </>
       }
       initialFocus='input[name="displayName"]'
-      onClose={onClose}
+      onClose={close}
       open={open}
       pending={mutation.isPending}
       title={`แก้ไข ${target?.username ?? "ผู้ใช้"}`}

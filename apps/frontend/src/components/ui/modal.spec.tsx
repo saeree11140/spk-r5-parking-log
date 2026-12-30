@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { act, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -18,6 +18,8 @@ function ModalHarness({
   portalChild?: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  const [note, setNote] = useState("");
+  const [removed, setRemoved] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
 
   return (
@@ -40,7 +42,18 @@ function ModalHarness({
           เหตุผล
           <input name="reason" />
         </label>
-        <button type="button">ยืนยัน</button>
+        <label>
+          หมายเหตุ
+          <input
+            onChange={(event) => setNote(event.target.value)}
+            value={note}
+          />
+        </label>
+        {removed ? null : (
+          <button type="button" onClick={() => setRemoved(true)}>
+            ยืนยัน
+          </button>
+        )}
       </Modal>
       {open && portalChild
         ? createPortal(
@@ -64,6 +77,36 @@ describe("Modal", () => {
       "true",
     );
     expect(screen.getByRole("textbox", { name: "เหตุผล" })).toHaveFocus();
+  });
+
+  it("keeps focus where the user is typing when the caller re-renders", async () => {
+    const user = userEvent.setup();
+    renderWithQueryClient(<ModalHarness />);
+    await user.click(screen.getByRole("button", { name: "เปิด" }));
+
+    const note = screen.getByRole("textbox", { name: "หมายเหตุ" });
+    await user.click(note);
+    await user.keyboard("Somsri");
+
+    expect(note).toHaveFocus();
+    expect(note).toHaveValue("Somsri");
+    expect(screen.getByRole("textbox", { name: "เหตุผล" })).toHaveValue("");
+  });
+
+  it("still answers the keyboard after the focused button disappears", async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    renderWithQueryClient(<ModalHarness onClose={onClose} />);
+    await user.click(screen.getByRole("button", { name: "เปิด" }));
+
+    await user.click(screen.getByRole("button", { name: "ยืนยัน" }));
+    expect(document.body).toHaveFocus();
+    await user.keyboard("{Tab}");
+    expect(screen.getByRole("button", { name: "ปิด" })).toHaveFocus();
+
+    act(() => (document.activeElement as HTMLElement).blur());
+    await user.keyboard("{Escape}");
+    expect(onClose).toHaveBeenCalledOnce();
   });
 
   it("closes with Escape and restores focus to the trigger", async () => {

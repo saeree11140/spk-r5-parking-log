@@ -21,7 +21,7 @@ export function UserTable({
   return (
     <div className="table-card">
       <div className="table-scroll">
-        <table className="user-table">
+        <table className="card-table">
           <thead>
             <tr>
               <th>ชื่อผู้ใช้</th>
@@ -35,7 +35,7 @@ export function UserTable({
           <tbody>
             {users.map((user) => (
               <tr key={user.id}>
-                <td className="system-type">{user.username}</td>
+                <td className="cell-title system-type">{user.username}</td>
                 <td data-label="ชื่อที่แสดง">{user.displayName}</td>
                 <td data-label="สิทธิ์">
                   <StatusBadge

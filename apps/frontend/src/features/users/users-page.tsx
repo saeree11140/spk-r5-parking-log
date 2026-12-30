@@ -10,6 +10,7 @@ import {
   LoadingState,
   SuccessNotice,
 } from "@/components/ui/feedback";
+import { Modal } from "@/components/ui/modal";
 import { usersApi } from "@/lib/api/users-api";
 import { userKeys } from "@/lib/query/keys";
 import { useAuthStore } from "@/stores/auth-store";
@@ -26,6 +27,9 @@ export function UsersPage() {
   const [createOpen, setCreateOpen] = useState(false);
   const [editTarget, setEditTarget] = useState<UserSummary | null>(null);
   const [resetTarget, setResetTarget] = useState<UserSummary | null>(null);
+  const [deactivateTarget, setDeactivateTarget] = useState<UserSummary | null>(
+    null,
+  );
   const [notice, setNotice] = useState("");
   const usersQuery = useQuery({
     queryKey: userKeys.all,
@@ -37,9 +41,31 @@ export function UsersPage() {
       usersApi.update(target.id, { isActive: !target.isActive }),
     onSuccess: async (_, target) => {
       await queryClient.invalidateQueries({ queryKey: userKeys.all });
+      setDeactivateTarget(null);
       setNotice(`${target.isActive ? "ปิด" : "เปิด"}บัญชีแล้ว`);
     },
   });
+  const toggleError = toggleActive.isError ? (
+    <p className="form-error" role="alert">
+      {toggleActive.error instanceof Error
+        ? toggleActive.error.message
+        : "บันทึกไม่สำเร็จ"}
+    </p>
+  ) : null;
+
+  function requestToggleActive(target: UserSummary) {
+    if (toggleActive.isPending) return;
+    setNotice("");
+    toggleActive.reset();
+    if (target.isActive) setDeactivateTarget(target);
+    else toggleActive.mutate(target);
+  }
+
+  function closeDeactivate() {
+    if (toggleActive.isPending) return;
+    toggleActive.reset();
+    setDeactivateTarget(null);
+  }
 
   if (!isAdmin) return null;
 
@@ -61,6 +87,7 @@ export function UsersPage() {
       </header>
 
       {notice ? <SuccessNotice>{notice}</SuccessNotice> : null}
+      {deactivateTarget ? null : toggleError}
       {usersQuery.isPending ? (
         <LoadingState label="กำลังโหลดผู้ใช้งาน" />
       ) : usersQuery.isError ? (
@@ -92,7 +119,7 @@ export function UsersPage() {
             currentUser={currentUser}
             onEdit={setEditTarget}
             onResetPassword={setResetTarget}
-            onToggleActive={(target) => toggleActive.mutate(target)}
+            onToggleActive={requestToggleActive}
             users={usersQuery.data}
           />
         </>
@@ -109,6 +136,34 @@ export function UsersPage() {
         open={resetTarget !== null}
         target={resetTarget}
       />
+      <Modal
+        footer={
+          <>
+            <Button disabled={toggleActive.isPending} onClick={closeDeactivate}>
+              ยกเลิก
+            </Button>
+            <Button
+              disabled={toggleActive.isPending}
+              onClick={() => {
+                if (deactivateTarget) toggleActive.mutate(deactivateTarget);
+              }}
+              variant="danger"
+            >
+              {toggleActive.isPending ? "กำลังปิด..." : "ปิดบัญชี"}
+            </Button>
+          </>
+        }
+        onClose={closeDeactivate}
+        open={deactivateTarget !== null}
+        pending={toggleActive.isPending}
+        title={`ปิดบัญชี ${deactivateTarget?.username ?? ""}`}
+      >
+        <p className="confirmation-copy">
+          ผู้ใช้นี้จะออกจากระบบทุกเครื่องทันทีและเข้าใช้งานไม่ได้อีก
+          เปิดบัญชีกลับมาใช้ใหม่ได้จากหน้านี้
+        </p>
+        {toggleError}
+      </Modal>
     </div>
   );
 }

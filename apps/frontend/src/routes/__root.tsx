@@ -6,6 +6,7 @@ import {
 } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 
+import { PageNotFound } from "@/components/layout/page-not-found";
 import { AuthBootstrap } from "@/features/auth/auth-bootstrap";
 import { ensureSession } from "@/features/auth/session";
 import { useAuthStore } from "@/stores/auth-store";
@@ -18,6 +19,7 @@ export const Route = createRootRouteWithContext<RouterContext>()({
   beforeLoad: ({ context }) => ensureSession(context.queryClient),
   pendingComponent: AuthBootstrap,
   component: RootLayout,
+  notFoundComponent: PageNotFound,
 });
 
 function RootLayout() {

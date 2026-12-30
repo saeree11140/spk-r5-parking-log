@@ -114,7 +114,7 @@ export function ViolationCategoriesPage() {
       ) : (
         <div className="table-card">
           <div className="table-scroll">
-            <table>
+            <table className="card-table category-table">
               <thead>
                 <tr>
                   <th scope="col">ชื่อหมวด</th>
@@ -125,8 +125,8 @@ export function ViolationCategoriesPage() {
               <tbody>
                 {categoriesQuery.data.map((category) => (
                   <tr key={category.id}>
-                    <td>{category.name}</td>
-                    <td>
+                    <td className="cell-title">{category.name}</td>
+                    <td data-label="สถานะ">
                       <StatusBadge
                         tone={category.isActive ? "success" : "neutral"}
                       >

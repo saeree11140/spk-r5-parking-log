@@ -266,6 +266,7 @@ a {
   background: transparent;
   cursor: pointer;
   font-weight: 600;
+  text-decoration: none;
   transition:
     background 150ms ease,
     border-color 150ms ease,
@@ -1169,6 +1170,10 @@ a.house-code:hover {
   border-radius: 9px;
 }
 
+.modal-content > .confirmation-copy + .form-error {
+  margin-top: 12px;
+}
+
 .fine-summary {
   display: flex;
   align-items: center;
@@ -1959,46 +1964,57 @@ a.house-code:hover {
   }
 }
 
-/* Users table: one labelled card per account on phones. */
+/* A long category name wraps, so the status and buttons stay on screen. */
+.category-table .cell-title {
+  min-width: 14rem;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.category-table .row-actions {
+  flex-wrap: nowrap;
+}
+
+/* Users and categories: one labelled card per row on phones. */
 @media (max-width: 800px) {
-  .user-table thead {
+  .card-table thead {
     display: none;
   }
 
-  .user-table,
-  .user-table tbody,
-  .user-table td {
+  .card-table,
+  .card-table tbody,
+  .card-table td {
     display: block;
     white-space: normal;
   }
 
-  .user-table tr {
+  .card-table tr {
     display: grid;
     gap: 6px;
     padding: 16px;
     border-bottom: 1px solid #e8edf4;
   }
 
-  .user-table tbody tr:last-child {
+  .card-table tbody tr:last-child {
     border-bottom: 0;
   }
 
-  .user-table td {
+  .card-table td {
     padding: 0;
     border: 0;
   }
 
-  .user-table td.system-type {
+  .card-table td.cell-title {
     font-weight: 700;
   }
 
-  .user-table td[data-label]::before {
+  .card-table td[data-label]::before {
     content: attr(data-label) ": ";
     color: var(--muted);
     font-size: 15px;
   }
 
-  .user-table .row-actions {
+  .card-table .row-actions {
     justify-content: flex-end;
   }
 }
